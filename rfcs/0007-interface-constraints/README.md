@@ -1,6 +1,6 @@
 # RFC 0007: Constrained signatures and edition selection
 
-**Status:** incorporated in [FACET 2.2.0-alpha.1](../../SPECIFICATION.md)
+**Status:** incorporated in [FACET 2.2.0-alpha.1](../../archive/facet-v2.2.0-alpha.1.md)
 §§2.3, 13.4–13.5 and D.1. TYPE-03 / TYPE-07, R-02 / R-03.
 This is a language preview, not a release of the production recommendation.
 

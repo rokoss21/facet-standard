@@ -32,7 +32,7 @@ def matches(value, schema):
 def check(cases):
     descriptor = cases["descriptor"]
     version = descriptor["facet_version"]
-    spec = Path(__file__).resolve().parents[2].joinpath("SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = Path(__file__).resolve().parents[2].joinpath("archive", "facet-v2.2.0-alpha.1.md").read_text(encoding="utf-8")
     if (f"**Version:** {version}\n" not in spec or cases["source"] not in spec
             or f'facet_version: "{version}"' not in cases["source"]):
         raise ValueError("edition or source differs from the specification")

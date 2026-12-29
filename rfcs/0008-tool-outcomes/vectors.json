@@ -1,0 +1,82 @@
+{
+  "edition": "2.2.0-alpha.2",
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.2\"\n@interface Stock\n  fn reserve(units: int<min=1,max=8>) -> int<min=0> | null (effect=\"write\")\n  fn note() -> struct { error: string } (effect=\"read\")\n@policy\n  allow: [{op: \"tool_expose\", name: \"Stock.*\"}, {op: \"tool_call\", name: \"Stock.*\"}]\n@system\n  tools: [$Stock]\n  content: \"Check inventory.\"\n",
+  "cases": [
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 1
+      },
+      "result": null,
+      "stop": "completed",
+      "entries": [
+        "validated_result"
+      ]
+    },
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 8
+      },
+      "result": 0,
+      "stop": "completed",
+      "entries": [
+        "validated_result"
+      ]
+    },
+    {
+      "fn": "note",
+      "args": {},
+      "result": {
+        "error": "out of stock"
+      },
+      "stop": "completed",
+      "entries": [
+        "validated_result"
+      ]
+    },
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 9
+      },
+      "result": 0,
+      "stop": "invalid_arguments",
+      "entries": [],
+      "path": "/units",
+      "constraint": "max"
+    },
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 1
+      },
+      "result": -1,
+      "stop": "invalid_result",
+      "entries": [
+        "unknown"
+      ],
+      "path": "",
+      "constraint": "min"
+    },
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 1
+      },
+      "handler_error": true,
+      "stop": "handler_failed",
+      "entries": [
+        "unknown"
+      ]
+    },
+    {
+      "fn": "reserve",
+      "args": {
+        "units": 1
+      },
+      "stop": "missing_handler",
+      "entries": []
+    }
+  ]
+}

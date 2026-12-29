@@ -12,14 +12,15 @@ A technical standard + reference compiler that treats AI behavior like **compile
 
 | Version | Status | Document |
 |---------|--------|----------|
-| **v2.2.0-alpha.1** | Development specification, explicit opt-in | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| **v2.2.0-alpha.2** | Development specification, explicit opt-in | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| v2.2.0-alpha.1 | Previous preview | [Archived edition](./archive/facet-v2.2.0-alpha.1.md) |
 | **v2.1.3** | Current production recommendation, default for unversioned inputs | [Frozen specification](./archive/facet-v2.1.3.md) |
 | v2.1.2 | Recommendation (REC-PROD) | [`archive/facet-v2.1.2.md`](./archive/facet-v2.1.2.md) |
 | v2.0 CR-1 | Candidate Recommendation | [`archive/facet-v2.0-cr1.md`](./archive/facet-v2.0-cr1.md) |
 | v1.1 draft r3 | Archive | [`archive/facet-v1.1-draft-r3.md`](./archive/facet-v1.1-draft-r3.md) |
 
-**2.2 preview:** Set `facet_version: "2.2.0-alpha.1"` in the entry document's
-`@meta` to use constrained interface types. See [the migration example and test vectors](./rfcs/0007-interface-constraints/README.md).
+**2.2 preview:** Set `facet_version: "2.2.0-alpha.2"` in the entry document's
+`@meta` for [constrained interfaces](./rfcs/0007-interface-constraints/README.md) and [typed outcomes and safe diagnostics](./rfcs/0008-tool-outcomes/README.md).
 The preview changes language and hash inputs, not policy semantics. It is not a stable release.
 
 **Background, not part of v2.1.3:** [RFC 0002: Typed operations and results](./rfcs/0002-typed-operations/README.md)
