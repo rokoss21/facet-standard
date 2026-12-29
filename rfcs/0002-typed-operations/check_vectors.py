@@ -13,12 +13,15 @@ def unique(pairs):
 
 
 def reject(token):
-    raise ValueError("non-finite number")
+    raise ValueError("number outside the recorded domain")
 
 
 def parse_float(token):
     value = float(token)
-    if not (-float("inf") < value < float("inf")):
+    significand = token.lower().partition("e")[0]
+    if not abs(value) <= 9007199254740991 or (
+        value == 0 and any(c in "123456789" for c in significand)
+    ):
         reject(token)
     return value
 

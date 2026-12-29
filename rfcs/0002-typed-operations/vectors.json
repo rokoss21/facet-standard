@@ -125,6 +125,11 @@
       "expect": "invalid_json"
     },
     {
+      "id": "underflow",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":1e-999,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_json"
+    },
+    {
       "id": "nan",
       "raw": "{\"sku\":\"A\",\"batch\":{\"units\":NaN,\"memo\":null,\"labels\":[]}}",
       "expect": "invalid_json"

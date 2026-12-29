@@ -85,6 +85,9 @@ depth, invalid UTF-8, trailing data and non-finite or overflowing numbers.
 Require a JSON object for arguments. Use bounded input, depth and collection
 sizes; document host limits. The interoperable numeric range for the
 recorded profile is finite binary64 with magnitude at most 9007199254740991.
+Reject a nonzero significand rounded to zero during binary64 conversion
+(for example, `1e-999`). A zero significand such as `0e-999` stays zero.
+These checks apply to number tokens, not digits inside strings.
 An FTS int requires an integer token in range. Do not convert strings,
 booleans or floating tokens into integers. Respect the declared FTS type
 even when a provider validator would accept a broader numeric domain.
@@ -101,11 +104,14 @@ new numeric FACET diagnostics.
 | --- | --- | ---: |
 | Required `memo` supplied as string or explicit null | eligible for guard | 1 if allowed |
 | Missing field, extra field, wrong nested element or non-object | invalid arguments | 0 |
-| Duplicate key, including escaped spelling, NaN, exponent overflow | invalid JSON | 0 |
+| Duplicate key, including escaped spelling, NaN, overflow or underflow to zero | invalid JSON | 0 |
 | Integer outside the interoperable range | invalid arguments | 0 |
 | Unsupported input or return mapping, overlapping wire kinds | F452 before registration | 0 |
 | Missing or invalid declared effect | F456 | 0 |
 | Missing return field or wrong return type after success | invalid result, no continuation | 1 |
+
+An adapter may reject a non-object argument at the envelope boundary
+before schema validation. Both paths must prevent dispatch of the entire turn.
 
 ## Reproducible examples
 
