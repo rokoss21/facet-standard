@@ -1,0 +1,177 @@
+{
+  "source": "@interface Inventory\n  fn reserve(sku: string, batch: struct { units: int, memo: string | null, labels: list<string> }) -> struct { id: string, eta: int | null } (effect=\"write\")\n",
+  "descriptor": {
+    "profile": "facet.tool-contract/1",
+    "facet_version": "2.1.3",
+    "name": "Inventory.reserve",
+    "effect": "write",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "type": "integer"
+            },
+            "memo": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "units",
+            "memo",
+            "labels"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "sku",
+        "batch"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "eta": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "eta"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "schema_hash": "sha256:4471a5129ad1e7e86a75e471604fcaa33436ac328a3507e25c70a4970c7c6bd0",
+  "args": [
+    {
+      "id": "explicit-null",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"memo\":null,\"labels\":[\"new\"]}}",
+      "expect": "accept"
+    },
+    {
+      "id": "non-null",
+      "raw": "{\"sku\":\"B\",\"batch\":{\"units\":1,\"memo\":\"note\",\"labels\":[]}}",
+      "expect": "accept"
+    },
+    {
+      "id": "missing",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"labels\":[]}}",
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "wrong-item",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"memo\":null,\"labels\":[false]}}",
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "extra-at-root",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"memo\":null,\"labels\":[]},\"extra\":1}",
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "extra-in-struct",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"memo\":null,\"labels\":[],\"extra\":1}}",
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "unsafe-int",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":9007199254740992,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "duplicate",
+      "raw": "{\"sku\":\"A\",\"sku\":\"B\",\"batch\":{\"units\":2,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_json"
+    },
+    {
+      "id": "escaped-duplicate",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":2,\"\\u0075nits\":3,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_json"
+    },
+    {
+      "id": "overflow",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":1e999,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_json"
+    },
+    {
+      "id": "nan",
+      "raw": "{\"sku\":\"A\",\"batch\":{\"units\":NaN,\"memo\":null,\"labels\":[]}}",
+      "expect": "invalid_json"
+    },
+    {
+      "id": "not-an-object",
+      "raw": "[]",
+      "expect": "invalid_arguments"
+    }
+  ],
+  "results": [
+    {
+      "id": "nullable",
+      "value": {
+        "id": "R1",
+        "eta": null
+      },
+      "expect": "accept"
+    },
+    {
+      "id": "missing",
+      "value": {
+        "id": "R1"
+      },
+      "expect": "invalid_result"
+    },
+    {
+      "id": "wrong",
+      "value": {
+        "id": "R1",
+        "eta": "1"
+      },
+      "expect": "invalid_result"
+    }
+  ],
+  "unsupported": [
+    "image",
+    "audio",
+    "list<image>",
+    "map<string, audio>",
+    "custom",
+    "embedding<size=0>"
+  ],
+  "ambiguous": [
+    "int | float",
+    "int | any",
+    "list<string> | list<int>",
+    "struct { x: int } | map<string, int>"
+  ]
+}

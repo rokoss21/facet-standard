@@ -17,6 +17,10 @@ A technical standard + reference compiler that treats AI behavior like **compile
 | v2.0 CR-1 | Candidate Recommendation | [`archive/facet-v2.0-cr1.md`](./archive/facet-v2.0-cr1.md) |
 | v1.1 draft r3 | Archive | [`archive/facet-v1.1-draft-r3.md`](./archive/facet-v1.1-draft-r3.md) |
 
+**Under review, not part of v2.1.3:** [RFC 0002: Typed operations and results](./rfcs/0002-typed-operations/README.md)
+proposes a versioned tool descriptor, closed argument objects and executable
+input and return vectors for Hypervisor hosts.
+
 **v2.1.3** is the current production standard. It introduces a complete Policy / Authorization Model (`@policy`), capability/effect classes, a fail-closed Runtime Guard, provenance artifact with hash-chain, and policy semantics versioning (`policy_version`).
 
 ---
