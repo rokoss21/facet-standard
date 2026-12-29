@@ -1,8 +1,11 @@
-### FACET v2.1.3 — Production Language Specification
+### FACET v2.2.0-alpha.1 — Language Specification
 
-**Status:** Recommendation (REC‑PROD)  
-**Version:** 2.1.3  
-**Date:** 2026‑02‑19  
+**Status:** Alpha (normative for this preview, not a production recommendation)
+
+**Version:** 2.2.0-alpha.1
+
+**Date:** 2026-12-30
+
 **Author:** Emil Rokossovskiy  
 **Document Type:** Technical Standard  
 **Format:** Markdown (UTF‑8)
@@ -67,7 +70,7 @@ FACET does not standardize model inference behavior, provider request/response p
 
 This document uses RFC 2119 keywords (**MUST**, **MUST NOT**, **SHOULD**, **MAY**).
 
-An implementation is **FACET v2.1.3 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
+An implementation is **FACET v2.2.0-alpha.1 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
 
 ### 2.1 Profiles
 
@@ -115,6 +118,14 @@ Error codes:
 - A host MAY include a secondary legacy code in auxiliary diagnostics, but the primary error identifier MUST be namespaced.
 
 ---
+
+### 2.3 Edition selection (Normative)
+
+The entry document MUST select this edition with exactly one `facet_version: "2.2.0-alpha.1"` in `@meta`. An absent selector or `"2.1.3"` selects the frozen 2.1.3 edition, not this preview. A duplicate selector, non-string value or unsupported version MUST raise `F452`. The application metadata key `version` is not a selector.
+
+Imported modules MUST inherit the entry edition and MUST NOT declare a selector, even an identical one (`F452`). Check before singleton merging. A valid constrained signature (§13.4) in the 2.1.3 compatibility path MUST be rejected (`F452`); Core rejects interfaces per §2.1.1.
+
+Implementations MUST bind the selected edition to canonical metadata, typed descriptors, Appendix C cache keys, Appendix F metadata, input hashes and the chain seed. Policy semantics are unchanged: `policy_version` remains `"1"`. Do not reinterpret historical artifacts or reuse cached values across editions.
 
 ## 3. File Normalization (UTF‑8, NFC, LF)
 
@@ -375,6 +386,8 @@ Violations:
 - type mismatch → `F451`
 - constraint violation → `F452`
 
+The constrained interface form in §13.4 refines a primitive at its point of use. The AST retains the base name and literal constraints separately, including literal kinds and enum order. This does not change `@var_types` or the grammar of `@input(type=...)`.
+
 ### 8.2 Composite types
 
 - `struct { field: T, ... }` (fields required by default)
@@ -624,7 +637,7 @@ Result MUST be deterministic across implementations.
 
 ### 12.1 `@meta` (Normative minimal schema)
 
-`@meta` is optional. If present, it MUST be a map whose values are atoms only:
+This edition requires `@meta` for edition selection (§2.3). It MUST be a map whose values are atoms only:
 
 - `string | number | bool | null`
 
@@ -783,6 +796,31 @@ Unknown interface reference MUST raise `F452`.
 
 ---
 
+### 13.4 Constrained interface types (Normative)
+
+```facet
+@meta
+  facet_version: "2.2.0-alpha.1"
+@interface Stock
+  fn reserve(sku: string<pattern="^[A-Z]{2}[0-9]+$">, units: int<min=1, max=8>, lane: string<enum=["normal", "rush"]> | null) -> int<min=0> (effect="write")
+```
+
+An interface parameter or return type, including a nested member, MAY refine `int`, `float`, `string`, `bool` or `null` using a nonempty comma-separated `<name=literal, ...>` suffix. It binds before `|`. The function attributes follow the complete return type. Malformed syntax, including trailing commas, MUST raise `F003`. Duplicate, unknown, inapplicable or unrepresentable constraints MUST raise `F452`, not disappear.
+
+- Numeric `min` and `max` MUST be inclusive finite numeric literals within ±9007199254740991. The intersection with the base domain MUST be nonempty. Integers use integer tokens, floats use floating tokens. A nonzero significand that rounds to zero is invalid.
+- `enum` MUST be a nonempty list of distinct scalar literals of the exact base type, each satisfying the other constraints. Do not coerce strings, booleans or numeric kinds.
+- `pattern` MUST apply only to strings using the linear-time subset below. Invalid or unsupported expressions are rejected at type checking, not deferred until invocation.
+
+The portable pattern subset is 1–256 ASCII bytes: optional leading `^`, one or more atoms, optional trailing `$`. An atom is an ASCII letter, digit, space, underscore, hyphen, or a non-negated bracket class of these characters (including ascending ranges). A single `?`, `+`, `*`, `{n}` or `{n,m}` may follow an atom. Counts are unsigned decimal, at most 255, with n ≤ m. No groups, flags, escapes, intersection, subtraction, nested classes or backreferences. Matching is case-sensitive substring search unless anchored. Anchors refer to the entire input, not individual lines. A host may reject patterns exceeding its documented compiled-size limit with `F452`.
+
+### 13.5 Typed dispatch (Normative)
+
+The host MUST derive the closed parameter object and result schema from the resolved declaration, preserving required and union order. Every declared field is required, including a nullable field. No additional object members are permitted except string keys of a declared map. A union used for dispatch MUST have disjoint JSON kinds (number, string, boolean, null, array, object); `any` overlaps every kind. Reject overlaps, including `int | float`, and unsupported mappings at any depth with `F452` before registration.
+
+Before any handler in a turn starts, the host MUST validate every candidate's arguments against the resolved types and all constraints. An invalid candidate prevents all dispatch for that turn. Use the same typed checks on a successful return before continuation. This does not roll back a handler. A valid value is not authorization. Guard checks still apply separately.
+
+Numeric inputs and successful results MUST be finite with absolute value at most 9007199254740991, including under `any`. In addition to schema checks, preserve numeric token kinds for FTS primitives. A schema `number` alone cannot enforce `float`; an integer-valued decimal is not an FTS `int`. Embedding components accept either numeric kind. Diagnostics identify the failing trusted path by JSON Pointer; for an undeclared or data-dependent key report its containing object, not untrusted key material.
+
 ## 14. Variables (`@vars`), Types (`@var_types`), Inputs (`@input`)
 
 ### 14.1 `@vars` (Normative)
@@ -859,7 +897,7 @@ For `$x.a.b`:
 
 - `$x` must exist or `F401`
 - each path segment on a map/struct must exist or `F405`
-- list indexing is not standardized in v2.1.3; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
+- list indexing is not standardized in v2.2.0-alpha.1; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
 
 ---
 
@@ -1237,13 +1275,13 @@ Additionally, Hypervisor MUST apply runtime guard enforcement per §16.6. Any at
 Phase 5 MUST produce a provider-agnostic Canonical JSON object with:
 
 - `metadata`:
-  - `facet_version`: `"2.1.3"`
+  - `facet_version`: `"2.2.0-alpha.1"`
   - `profile`: `"core"` or `"hypervisor"`
   - `mode`: `"pure"` or `"exec"`
   - `host_profile_id`: string
   - `document_hash`: string
   - `policy_hash`: string | null
-  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.1.3. MUST be incremented by the FACET standard if policy semantics change in a future version.
+  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.2.0-alpha.1. MUST be incremented by the FACET standard if policy semantics change in a future version.
   - `budget_units`: int (effective budget)
   - `target_provider_id`: string
 - `tools`: list of canonical tool schemas derived from interfaces
@@ -1350,6 +1388,12 @@ If an Execution Artifact is produced during `run` or `test`, it SHOULD be emitte
 ---
 
 ## 21. Change History
+
+### v2.2.0-alpha.1 (2026-12-30)
+
+- Add explicit source edition selection and version-separated evidence and cache identity (§2.3).
+- Specify constrained interface primitives, typed dispatch and a portable schema subset (§13.4–13.5, D.1). This is not the adoption of unrelated transport, predicate or receipt proposals.
+- Keep the 2.1.3 compatibility edition, policy semantics and existing artifact chains intact.
 
 ### v2.1.3 (rev. 2026-08-22 — targeted normative clarification)
 
@@ -1500,7 +1544,7 @@ For Level‑1 lenses:
   args: canonical_args,
   named_args: canonical_named_args,
   host_profile_id,
-  facet_version: "2.1.3"
+  facet_version: "2.2.0-alpha.1"
 }))`
 
 Where:
@@ -1517,6 +1561,8 @@ Pure Mode rule:
 ## Appendix D — FTS → JSON Schema Mapping (Normative)
 
 ### D.1 Primitives
+
+For §13 use the JSON Schema 2020-12 subset in this appendix. Each applicable constraint MUST appear in the generated schema at its own primitive node, including return types and nested members. The host descriptor closes the parameter root with `additionalProperties: false`. The provider-facing parameter projection does not replace local FTS validation (§13.5).
 
 - `string` → `{ "type": "string" }`
 - `int` → `{ "type": "integer" }`
@@ -1590,7 +1636,7 @@ A Hypervisor implementation MUST implement:
 14. `@input`: directive-expression placement and semantics; `F453` validation failures (§14.3)  
 15. Canonical JSON: model, ordering rules for tools/messages, RFC 8785 canonicalization, resolved-source document hash, policy_hash; mandatory emission of `policy_version` in metadata; Hypervisor MUST apply `tool_expose` guard filtering before emitting `canonical.tools` (§18)
 
-16. Interfaces: syntax + JSON Schema mapping conformance; mandatory fn effect attribute (§13, §16.5)  
+16. Interfaces: edition selection (§2.3), constrained syntax, schema parity, typed dispatch and mandatory function effect (§13, §16.5)
 17. Policy: `@policy` parsing, merge rules for allow/deny, condition typing, deterministic evaluation; conjunctive filter semantics per rule; canonical identifier form for name matching; short-circuit evaluation of `all`/`any`; `policy_version` included in `policy_hash` computation; formal definition of side-effecting operations (§16.2–§16.4.3)
 18. Runtime Guard: enforcement points, guard timing (before any associated computation), precise enumeration of guarded operations, fail-closed semantics, policy decision algorithm, `F454` (deterministic deny) vs `F455` (undecidable) distinction; `effect_class == null` treated as side-effecting (§16.6)
 19. Provenance: Execution Artifact emission with guard decisions and hash-chain; `profile`, `mode`, and `policy_version` included in H0 seed; `policy_version` in Execution Artifact metadata (Appendix F)
@@ -1617,7 +1663,7 @@ The Execution Artifact is distinct from Canonical JSON:
 An Execution Artifact MUST be a JSON object with:
 
 - `metadata` (object):
-  - `facet_version`: `"2.1.3"`
+  - `facet_version`: `"2.2.0-alpha.1"`
   - `host_profile_id`: string
   - `document_hash`: string (same as `canonical.metadata.document_hash`)
   - `policy_hash`: string | null (same as `canonical.metadata.policy_hash`)
@@ -1643,14 +1689,14 @@ A `GuardDecision` MUST be a JSON object with:
 Where `InputObject` MUST be:
 
 - For `tool_call`:
-  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.1.3" }`
+  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.2.0-alpha.1" }`
 - For `lens_call`:
-  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.1.3" }`
+  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.2.0-alpha.1" }`
   - Note: this aligns with Appendix C’s cache key contract but is distinct (event input hash does not need to equal cache key).
 - For `tool_expose`:
-  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.1.3" }`
+  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.2.0-alpha.1" }`
 - For `message_emit`:
-  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.1.3" }`
+  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.2.0-alpha.1" }`
 
 Canonical values MUST follow RFC 8785 (JCS).
 
@@ -1667,7 +1713,7 @@ Canonical values MUST follow RFC 8785 (JCS).
 
 The chain MUST be computed as:
 
-- `H0 = sha256( JCS({ facet_version: "2.1.3", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
+- `H0 = sha256( JCS({ facet_version: "2.2.0-alpha.1", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
 
   Where `profile` is `"core"` or `"hypervisor"` and `mode` is `"pure"` or `"exec"`, matching `canonical.metadata.profile` and `canonical.metadata.mode`; `policy_version` matches `canonical.metadata.policy_version`. Including all execution configuration fields in the seed prevents hash-chain collisions across configurations and policy semantic versions.
 - For each event `Ei` with `seq=i`:

@@ -3,7 +3,7 @@
 **Proposed for review. SPEC-07, R-07/R-08.** `facet.evidence/2` is a
 separate, unsigned receipt for **one validated, guarded tool attempt**.
 It is not a new FACET source construct, policy version or replacement for
-[Appendix F](../../SPECIFICATION.md). An allowed decision is not proof
+[Appendix F](../../archive/facet-v2.1.3.md). An allowed decision is not proof
 that a handler ran. A recorded dispatch is not proof of downstream success.
 
 ## Two independent formats

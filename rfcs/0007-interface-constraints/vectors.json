@@ -1,0 +1,120 @@
+{
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.1\"\n@interface Stock\n  fn reserve(sku: string<pattern=\"^[A-Z]{2}[0-9]+$\">, units: int<min=1, max=8>, lane: string<enum=[\"normal\", \"rush\"]> | null) -> int<min=0> (effect=\"write\")\n",
+  "descriptor": {
+    "profile": "facet.tool-contract/1",
+    "facet_version": "2.2.0-alpha.1",
+    "name": "Stock.reserve",
+    "effect": "write",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[0-9]+$"
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "lane": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "normal",
+                "rush"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sku",
+        "units",
+        "lane"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "schema_hash": "sha256:99eb63a97bef51c615b51af44adcaf899088933884a4f0acd898262e5246d119",
+  "args": [
+    {
+      "raw": "{\"sku\":\"AB0\",\"units\":1,\"lane\":null}",
+      "accept": true
+    },
+    {
+      "raw": "{\"sku\":\"XY009\",\"units\":8,\"lane\":\"rush\"}",
+      "accept": true
+    },
+    {
+      "raw": "{\"sku\":\"AA1\",\"units\":2,\"lane\":\"normal\"}",
+      "accept": true
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":0,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":9,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":1.0,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":true,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"ab1\",\"units\":2,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"ABC\",\"units\":2,\"lane\":\"rush\"}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\\n\",\"units\":2,\"lane\":null}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":2,\"lane\":\"fast\"}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":2,\"lane\":false}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":1}",
+      "accept": false
+    },
+    {
+      "raw": "{\"sku\":\"AB1\",\"units\":1,\"lane\":null,\"extra\":0}",
+      "accept": false
+    }
+  ],
+  "results": [
+    {
+      "value": 0,
+      "accept": true
+    },
+    {
+      "value": -1,
+      "accept": false
+    },
+    {
+      "value": "2",
+      "accept": false
+    }
+  ]
+}

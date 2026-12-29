@@ -1,7 +1,7 @@
 # RFC 0006: Guarded lens arguments
 
 **Draft for review, SPEC-08 / R-02.** Hypervisor only. This proposal
-does not amend [FACET 2.1.3](../../SPECIFICATION.md), its grammar,
+does not amend [FACET 2.1.3](../../archive/facet-v2.1.3.md), its grammar,
 policy version 1 or any existing chain. The unresolved case below is
 not a claim of conformance for a new evidence format.
 

@@ -12,12 +12,17 @@ A technical standard + reference compiler that treats AI behavior like **compile
 
 | Version | Status | Document |
 |---------|--------|----------|
-| **v2.1.3** | ✅ Recommendation (REC-PROD) — **current** | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| **v2.2.0-alpha.1** | Development specification, explicit opt-in | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| **v2.1.3** | Current production recommendation, default for unversioned inputs | [Frozen specification](./archive/facet-v2.1.3.md) |
 | v2.1.2 | Recommendation (REC-PROD) | [`archive/facet-v2.1.2.md`](./archive/facet-v2.1.2.md) |
 | v2.0 CR-1 | Candidate Recommendation | [`archive/facet-v2.0-cr1.md`](./archive/facet-v2.0-cr1.md) |
 | v1.1 draft r3 | Archive | [`archive/facet-v1.1-draft-r3.md`](./archive/facet-v1.1-draft-r3.md) |
 
-**Under review, not part of v2.1.3:** [RFC 0002: Typed operations and results](./rfcs/0002-typed-operations/README.md)
+**2.2 preview:** Set `facet_version: "2.2.0-alpha.1"` in the entry document's
+`@meta` to use constrained interface types. See [the migration example and test vectors](./rfcs/0007-interface-constraints/README.md).
+The preview changes language and hash inputs, not policy semantics. It is not a stable release.
+
+**Background, not part of v2.1.3:** [RFC 0002: Typed operations and results](./rfcs/0002-typed-operations/README.md)
 proposes a versioned tool descriptor, closed argument objects and executable
 input and return vectors for Hypervisor hosts.
 
@@ -282,7 +287,7 @@ In future retrospectives this should read as obvious:
 ### Reference Compiler (Rust)
 
 * **Compiler:** [https://github.com/rokoss21/facet-compiler](https://github.com/rokoss21/facet-compiler)
-* **Specification (current — FACET v2.1.3 REC-PROD):** [`./SPECIFICATION.md`](./SPECIFICATION.md)
+* **Specification:** [2.2 preview](./SPECIFICATION.md) and [2.1.3 production](./archive/facet-v2.1.3.md)
 * **Previous versions:** [`./archive/`](./archive/)
 
 This repository is intended as the **front door** for:
@@ -301,7 +306,7 @@ This repository is intended as the **front door** for:
 
 * `MANIFESTO.md` — vision, axioms, and positioning of FACET
 * `RATIONALE.md` — historical and technical rationale behind FACET’s design
-* `SPECIFICATION.md` — FACET v2.1.3 Language Specification (REC-PROD, **current**)
+* `SPECIFICATION.md` is the development edition. Published editions remain available under `archive/`.
 * `archive/facet-v2.1.2.md` — FACET v2.1.2 Language Specification (REC-PROD)
 * `archive/facet-v2.0-cr1.md` — FACET v2.0 Language Specification (CR-1)
 

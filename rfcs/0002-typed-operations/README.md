@@ -1,8 +1,12 @@
 # RFC 0002: Typed operations and results
 
+The [2.2.0-alpha.1 specification](../../SPECIFICATION.md) now incorporates
+the typed validation subset, with [RFC 0007](../0007-interface-constraints/README.md)
+adding the source syntax. The 2.1.3 draft vectors below remain frozen.
+
 **Status:** proposed, for review. **Profile:** `facet.tool-contract/1`.
 **Scope:** Hypervisor tool dispatch, SPEC-04 / R-03. This is a proposed
-versioned supplement to [FACET 2.1.3](../../SPECIFICATION.md), not an
+versioned supplement to [FACET 2.1.3](../../archive/facet-v2.1.3.md), not an
 amendment to an existing release. It does not change Core, the language
 grammar, §18 request bytes, policy version 1 or Appendix F hashes.
 

@@ -3,7 +3,7 @@
 **Status:** proposed for review. **Profile:** `facet.guard-context/1`.
 **Scope:** Hypervisor, exec, typed tool calls only (SPEC-05 / R-09).
 Depends on [RFC 0002](../0002-typed-operations/README.md). Not part of
-[FACET 2.1.3](../../SPECIFICATION.md). No new source syntax, F-codes,
+[FACET 2.1.3](../../archive/facet-v2.1.3.md). No new source syntax, F-codes,
 provider fields, v1 policy operators or Appendix F fields.
 
 ## Decision to make

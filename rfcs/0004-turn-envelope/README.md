@@ -2,7 +2,7 @@
 
 **Status:** proposed for review (SPEC-06, R-05/R-06). **Profile:**
 `facet.turn/1`. Offline client tools, non-streaming. This is not a new
-FACET source construct or an amendment to [v2.1.3](../../SPECIFICATION.md).
+FACET source construct or an amendment to [v2.1.3](../../archive/facet-v2.1.3.md).
 It builds on [typed operations](../0002-typed-operations/README.md).
 
 ## Boundary
