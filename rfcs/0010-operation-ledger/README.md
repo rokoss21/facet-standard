@@ -1,6 +1,6 @@
 # RFC 0010: Durable operation lifecycle
 
-**Status:** incorporated in [FACET 2.2.0-alpha.4](../../SPECIFICATION.md) §13.8.
+**Status:** incorporated in [FACET 2.2.0-alpha.4](../../archive/facet-v2.2.0-alpha.4.md) §13.8.
 Applies only when a Hypervisor host selects durable operation tracking.
 
 The [identity](../0009-operation-identity/README.md) identifies *what* the

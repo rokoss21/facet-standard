@@ -26,7 +26,7 @@ def expected(case, budget, cost):
 
 if __name__ == "__main__":
     v = json.loads(Path(__file__).with_name("vectors.json").read_text(encoding="utf-8"))
-    spec = (Path(__file__).resolve().parents[2] / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (Path(__file__).resolve().parents[2] / "archive/facet-v2.2.0-alpha.4.md").read_text(encoding="utf-8")
     version = v["edition"]
     if f"**Version:** {version}\n" not in spec or f'facet_version: "{version}"' not in v["source"]:
         raise ValueError("edition mismatch")

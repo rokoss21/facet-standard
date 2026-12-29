@@ -1,0 +1,67 @@
+{
+  "edition": "2.2.0-alpha.5",
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.5\"\n@interface Stock\n  fn reserve(units: int<min=1>, details: any) -> string (effect=\"write\")\n@policy\n  allow: [{ op: \"tool_call\", name: \"Stock.reserve\", effect: \"write\" }]\n",
+  "budget": 10,
+  "charge": 4,
+  "workers": [
+    2,
+    10,
+    100
+  ],
+  "cases": [
+    {
+      "id": "lost_ack",
+      "keyed": true,
+      "limit": 2,
+      "outcome": "unknown",
+      "action": "query",
+      "calls": 1,
+      "available": 6
+    },
+    {
+      "id": "unsupported",
+      "keyed": false,
+      "limit": 2,
+      "outcome": "unknown",
+      "action": "manual",
+      "calls": 1,
+      "available": 6
+    },
+    {
+      "id": "confirmed_failure",
+      "keyed": false,
+      "limit": 2,
+      "outcome": "failed_confirmed",
+      "action": "retry",
+      "calls": 2,
+      "available": 6
+    },
+    {
+      "id": "confirmed_by_receipt",
+      "keyed": true,
+      "limit": 2,
+      "outcome": "reconciled_failure",
+      "action": "retry",
+      "calls": 2,
+      "available": 6
+    },
+    {
+      "id": "limit",
+      "keyed": true,
+      "limit": 1,
+      "outcome": "failed_confirmed",
+      "action": "stop",
+      "calls": 1,
+      "available": 10
+    },
+    {
+      "id": "committed",
+      "keyed": true,
+      "limit": 2,
+      "outcome": "succeeded",
+      "action": "stop",
+      "calls": 1,
+      "available": 6
+    }
+  ]
+}
