@@ -21,6 +21,10 @@ A technical standard + reference compiler that treats AI behavior like **compile
 proposes a versioned tool descriptor, closed argument objects and executable
 input and return vectors for Hypervisor hosts.
 
+[RFC 0003: Trusted guard context](./rfcs/0003-trusted-guard/README.md)
+is also under review. Its offline examples distinguish a policy denial
+from missing trusted evidence without changing the v2.1.3 policy language.
+
 **v2.1.3** is the current production standard. It introduces a complete Policy / Authorization Model (`@policy`), capability/effect classes, a fail-closed Runtime Guard, provenance artifact with hash-chain, and policy semantics versioning (`policy_version`).
 
 ---

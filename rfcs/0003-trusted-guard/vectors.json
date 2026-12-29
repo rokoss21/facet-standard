@@ -1,0 +1,266 @@
+{
+  "source": "@interface Payments\n  fn submit(order_id: string, merchant: string, amount_minor: int, currency: string) -> string (effect=\"payment\")\n@policy\n  allow: [{id: \"submit\", op: \"tool_call\", name: \"Payments.submit\", effect: \"payment\"}]\n",
+  "base_policy": {
+    "allow": [
+      {
+        "id": "submit",
+        "op": "tool_call",
+        "name": "Payments.submit",
+        "effect": "payment"
+      }
+    ]
+  },
+  "contract": {
+    "profile": "facet.tool-contract/1",
+    "facet_version": "2.1.3",
+    "name": "Payments.submit",
+    "effect": "payment",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "merchant": {
+          "type": "string"
+        },
+        "amount_minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id",
+        "merchant",
+        "amount_minor",
+        "currency"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "string"
+    }
+  },
+  "args": {
+    "order_id": "demo-42",
+    "merchant": "store-1",
+    "amount_minor": 50000,
+    "currency": "USD"
+  },
+  "snapshot": {
+    "actor_id": "buyer",
+    "tenant_id": "team-a",
+    "environment": "sandbox",
+    "registry_id": "mock-v1",
+    "observed_at": 42,
+    "state_version": "v7",
+    "state": {
+      "order_id": "demo-42",
+      "owner": "buyer",
+      "tenant": "team-a",
+      "confirmed": true,
+      "merchants": [
+        "store-1",
+        "store-2"
+      ],
+      "available_minor": 200000,
+      "blocked": false
+    }
+  },
+  "host_profile_id": "local.guard-fixture.1",
+  "profile": "facet.guard-context/1",
+  "policy_version": "1",
+  "policy": {
+    "all": [
+      {
+        "eq": [
+          {
+            "ref": "host.environment"
+          },
+          "sandbox"
+        ]
+      },
+      {
+        "eq": [
+          {
+            "ref": "host.actor_id"
+          },
+          {
+            "ref": "state.owner"
+          }
+        ]
+      },
+      {
+        "eq": [
+          {
+            "ref": "host.tenant_id"
+          },
+          {
+            "ref": "state.tenant"
+          }
+        ]
+      },
+      {
+        "eq": [
+          {
+            "ref": "args.order_id"
+          },
+          {
+            "ref": "state.order_id"
+          }
+        ]
+      },
+      {
+        "eq": [
+          {
+            "ref": "args.currency"
+          },
+          "USD"
+        ]
+      },
+      {
+        "lt": [
+          0,
+          {
+            "ref": "args.amount_minor"
+          }
+        ]
+      },
+      {
+        "lte": [
+          {
+            "ref": "args.amount_minor"
+          },
+          50000
+        ]
+      },
+      {
+        "lte": [
+          {
+            "ref": "args.amount_minor"
+          },
+          {
+            "ref": "state.available_minor"
+          }
+        ]
+      },
+      {
+        "in": [
+          {
+            "ref": "args.merchant"
+          },
+          {
+            "ref": "state.merchants"
+          }
+        ]
+      },
+      {
+        "not": {
+          "eq": [
+            {
+              "ref": "state.blocked"
+            },
+            true
+          ]
+        }
+      },
+      {
+        "eq": [
+          {
+            "ref": "state.confirmed"
+          },
+          true
+        ]
+      }
+    ]
+  },
+  "state_types": {
+    "order_id": "string",
+    "owner": "string",
+    "tenant": "string",
+    "confirmed": "bool",
+    "merchants": "list<string>",
+    "available_minor": "int",
+    "blocked": "bool",
+    "optional_check": "bool"
+  },
+  "operation_id": "order-42-1",
+  "binding": {
+    "guard_profile": "facet.guard-context/1",
+    "op": "tool_call",
+    "profile": "hypervisor",
+    "mode": "exec",
+    "facet_version": "2.1.3",
+    "host_profile_id": "local.guard-fixture.1",
+    "registry_id": "mock-v1",
+    "operation_id": "order-42-1",
+    "name": "Payments.submit",
+    "effect_class": "payment",
+    "schema_hash": "sha256:5ae10e75a103e55a06cddb2e7bb789e8182428f39e4de15dceb04117a5981ce0",
+    "document_hash": "sha256:660a33fad86847b8e550749da35002c512687fb38716d17529463a39f81b63ea",
+    "policy_version": "1",
+    "policy_hash": "sha256:52af694d733ea35ab918738313c941d017121461c877c1e069b910b4ccf8f4f8",
+    "guard_policy_hash": "sha256:3aed5c8f82e2d29f8d0f6c72b88ea932dd02415493f28fed4715b36a5015f536",
+    "args_hash": "sha256:83b56c03c9325b4e1c62d8e6256055a8924dc9f83daa72cda2cf96963ba55e8b",
+    "state_hash": "sha256:1d65123e0492b488421dc48c644f78216e25d6e28d12ebb7f82c37e5bdd3103e",
+    "snapshot_hash": "sha256:019fa2015e575bee3824852d54b8ae92b286a46be6ba71e4975c3e4ec7a6b22c"
+  },
+  "binding_hash": "sha256:4a4b34ffe1e285162956b30fcafe3257e5f399ce4f46abbcc836aec15f8f124b",
+  "cases": [
+    {"id":"at_limit","expect":"allow"},
+    {"id":"one_unit","args":{"amount_minor":1},"expect":"allow"},
+    {"id":"above_limit","args":{"amount_minor":50001},"expect":"F454"},
+    {"id":"zero","args":{"amount_minor":0},"expect":"F454"},
+    {"id":"negative","args":{"amount_minor":-1},"expect":"F454"},
+    {"id":"wrong_currency","args":{"currency":"EUR"},"expect":"F454"},
+    {"id":"unlisted","args":{"merchant":"store-9"},"expect":"F454"},
+    {"id":"different_order","args":{"order_id":"demo-43"},"expect":"F454"},
+    {"id":"other_actor","host":{"actor_id":"outsider"},"expect":"F454"},
+    {"id":"other_tenant","host":{"tenant_id":"team-b"},"expect":"F454"},
+    {"id":"wrong_environment","host":{"environment":"other"},"expect":"F454"},
+    {"id":"blocked","state":{"blocked":true},"expect":"F454"},
+    {"id":"budget","state":{"available_minor":49999},"expect":"F454"},
+    {"id":"fake_approval","state":{"confirmed":false},"untrusted":{"approved":true,"confirmed":true,"actor_id":"buyer"},"expect":"F454"},
+    {"id":"missing_snapshot","snapshot_missing":true,"expect":"F455"},
+    {"id":"missing_identity","host":{"actor_id":""},"expect":"F455"},
+    {"id":"missing_budget","omit":"available_minor","expect":"F455"},
+    {"id":"boolean_is_not_integer","state":{"available_minor":true},"expect":"F455"},
+    {"id":"typed_flag","state":{"confirmed":1},"expect":"F455"},
+    {"id":"bad_member_after_match","state":{"merchants":["store-1",false]},"expect":"F455"},
+    {"id":"wrong_type_argument","args":{"amount_minor":"50000"},"expect":"invalid_arguments"},
+    {"id":"caller_approval","args":{"approved":true},"expect":"invalid_arguments"},
+    {"id":"lazy_false","policy":{"all":[false,{"eq":[{"ref":"state.optional_check"},true]}]},"expect":"F454"},
+    {"id":"lazy_true","policy":{"any":[true,{"eq":[{"ref":"state.optional_check"},true]}]},"expect":"allow"},
+    {"id":"reached_missing","policy":{"any":[false,{"eq":[{"ref":"state.optional_check"},true]}]},"expect":"F455"},
+    {"id":"error_first","policy":{"all":[{"eq":[{"ref":"state.optional_check"},true]},false]},"expect":"F455"},
+    {"id":"no_base_grant","no_grant":true,"snapshot_missing":true,"expect":"F454"},
+    {"id":"unrecognized_op","policy":{"exec":"ignored"},"expect":"invalid_policy"},
+    {"id":"empty_any","policy":{"any":[]},"expect":"invalid_policy"},
+    {"id":"coercion_forbidden","policy":{"eq":[{"ref":"args.amount_minor"},"50000"]},"expect":"invalid_policy"},
+    {"id":"bad_namespace","policy":{"any":[true,{"eq":[{"ref":"result.approved"},true]}]},"expect":"invalid_policy"},
+    {"id":"stale_state","stale":"state_hash","expect":"F455"},
+    {"id":"stale_policy","stale":"guard_policy_hash","expect":"F455"},
+    {"id":"substituted_arguments","stale":"args_hash","expect":"F455"},
+    {"id":"substituted_schema","stale":"schema_hash","expect":"F455"},
+    {"id":"wrong_effect","stale":"effect_class","expect":"F455"},
+    {"id":"base_version","stale":"policy_version","expect":"F455"},
+    {"id":"different_profile","stale":"guard_profile","expect":"F455"},
+    {"id":"changed_host","stale":"host_profile_id","expect":"F455"},
+    {"id":"changed_registry","stale":"registry_id","expect":"F455"},
+    {"id":"changed_principal","stale":"snapshot_hash","expect":"F455"},
+    {"id":"no_policy","no_policy":true,"expect":"F454"},
+    {"id":"known_deny","deny":true,"snapshot_missing":true,"expect":"F454"},
+    {"id":"no_payment_default","no_grant":true,"expect":"F454"},
+    {"id":"state_claim_in_result","omit":"confirmed","untrusted":{"approved":true,"confirmed":true},"expect":"F455"},
+    {"id":"changed_name","stale":"name","expect":"F455"},
+    {"id":"changed_policy_hash","stale":"policy_hash","expect":"F455"},
+    {"id":"changed_mode","stale":"mode","expect":"F455"},
+    {"id":"changed_profile","stale":"profile","expect":"F455"},
+    {"id":"changed_op","stale":"op","expect":"F455"},
+    {"id":"changed_facet_version","stale":"facet_version","expect":"F455"},
+    {"id":"changed_operation_id","stale":"operation_id","expect":"F455"},
+    {"id":"changed_document_hash","stale":"document_hash","expect":"F455"}
+  ]
+}
