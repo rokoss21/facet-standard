@@ -1,6 +1,6 @@
 # RFC 0009: One intent, many attempts
 
-**Status:** incorporated in [FACET 2.2.0-alpha.3](../../SPECIFICATION.md) §13.7.
+**Status:** incorporated in [FACET 2.2.0-alpha.3](../../archive/facet-v2.2.0-alpha.3.md) §13.7.
 
 A second provider call ID can mean a retry. Two identical calls can also
 be separate business actions. Neither the provider ID nor an argument
@@ -29,6 +29,6 @@ and simple numbers. Run `python3 rfcs/0009-operation-identity/check_vectors.py`
 from the standard root. The [independent checker](check_vectors.py) fixes
 the expected preimages, not a general JCS implementation. The tool descriptor
 uses [RFC 0002](../0002-typed-operations/README.md); the public outcome rules
-remain [§13.6](../../SPECIFICATION.md). No new F codes, policy version or
+remain [§13.6](../../archive/facet-v2.2.0-alpha.3.md). No new F codes, policy version or
 provider fields. Keep the old version selector for archived documents and
 never silently re-key a pending operation during a document upgrade.

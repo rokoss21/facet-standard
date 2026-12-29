@@ -23,7 +23,7 @@ def floats(value, path=""):
 
 def check(v):
     version = v["edition"]
-    spec = (Path(__file__).resolve().parents[2] / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (Path(__file__).resolve().parents[2] / "archive" / "facet-v2.2.0-alpha.3.md").read_text(encoding="utf-8")
     if f"**Version:** {version}\n" not in spec or f'facet_version: "{version}"' not in v["source"]:
         raise ValueError("edition mismatch")
     doc = "sha256:" + sha256(v["source"].encode()).hexdigest()
