@@ -1,0 +1,68 @@
+# RFC 0006: Guarded lens arguments
+
+**Draft for review, SPEC-08 / R-02.** Hypervisor only. This proposal
+does not amend [FACET 2.1.3](../../SPECIFICATION.md), its grammar,
+policy version 1 or any existing chain. The unresolved case below is
+not a claim of conformance for a new evidence format.
+
+## What is missing?
+
+Appendix B describes an argument as a value, including another pipeline.
+Appendices C and F.3 bind the canonical arguments. A reference such as
+`$query` is not its string value. Hashing the AST can reuse a cached
+answer for another query. But computing a nested external argument in
+order to log a denial violates section 16.6.1a. F.3 has no representation
+for the value of a computation that was never allowed to run.
+
+## Proposed order
+
+1. Resolve and check the entire expression, including positional, named,
+   list and map arguments. Keep the placement rules for `@input`. Resolve
+   variable dependencies normally; a separate R-DAG node is not lazy.
+2. For a guarded step, check mode and policy before any nested external
+   computation. Policy v1 depends on the operation and computed variables,
+   not the proposed arguments. A child never inherits its parent's grant.
+   Keep F801 (mode), F454 (definite denial) and F455 (undecidable) distinct.
+3. Only hermetic Level-0 preparation is possible before permission. If a
+   denied parent has a deferred Level-1/2 argument, **do not evaluate it**
+   or consult a result cache to fill in the missing value. Record the
+   rejection, not a fictitious executed input. For a future evidence
+   profile, distinguish a pending-expression commitment from an F.3
+   materialized input explicitly (see below).
+4. On permission, check each nested operation separately. Stop on child
+   failure; never enter the parent handler or cache a parent result.
+   Record actual child decisions before dispatching the materialized parent.
+   In Pure mode, a Level-1 lookup is cache-only, including nested lookups.
+5. Evaluate each argument once. Use those same values for Appendix C,
+   F.3, gas and the invocation. A cached answer still costs gas. Never
+   authorize an external operation from a cache entry. Isolate caches
+   populated by hosts that keyed expressions rather than values.
+
+An unresolved denial requires a **versioned** evidence alternative, not
+a new meaning for accepted F.3 inputs. Proposed domain `facet.pending-lens/1`:
+commit to the outer lens name/version, host profile, FACET version, actual
+pipeline input and the unevaluated argument expressions, retaining reference
+and call kinds but not source coordinates. This commitment cannot be used
+as a cache key, an authorization or evidence of dispatch. Do not rehash
+historical events. The portable expression encoding and wire discriminant
+still require agreement; no verifier may infer them from a digest.
+
+## Offline examples
+
+```facet
+@vars
+  answer: "hello" |> counted($query |> trim(), tags=[{name: $query |> trim()}])
+  query: @input(type="string")
+@policy
+  allow: [{op: "lens_call", name: "counted", effect: "network"}]
+```
+
+`counted` is a synthetic Level-1 fixture, not a standard lens. With
+`query = " alpha "`, the handler sees `["alpha"]` and
+`{"tags":[{"name":"alpha"}]}`. Whitespace changes before trimming do
+not affect the key; changing to `"beta"` must miss the first cache.
+Replacing the expression with `"hello" |> llm_call("inner" |> counted())`
+without an outer grant yields F454 and zero calls to either handler.
+
+Run `python3 rfcs/0006-lens-inputs/check_vectors.py` to reproduce the
+materialized input digests independently. No external services are used.

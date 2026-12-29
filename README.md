@@ -33,6 +33,10 @@ examples keep the original canonical request intact.
 distinguishes permission from dispatch and outcome. The draft verifies
 historical Appendix F chains without rewriting them.
 
+[RFC 0006: Guarded lens arguments](./rfcs/0006-lens-inputs/README.md)
+proposes how to distinguish materialized inputs from rejected expressions
+without invoking a nested handler to construct evidence.
+
 **v2.1.3** is the current production standard. It introduces a complete Policy / Authorization Model (`@policy`), capability/effect classes, a fail-closed Runtime Guard, provenance artifact with hash-chain, and policy semantics versioning (`policy_version`).
 
 ---
