@@ -25,6 +25,10 @@ input and return vectors for Hypervisor hosts.
 is also under review. Its offline examples distinguish a policy denial
 from missing trusted evidence without changing the v2.1.3 policy language.
 
+[RFC 0004: Typed turns and native continuations](./rfcs/0004-turn-envelope/README.md)
+proposes a separate history for tool calls and replies. Its two offline
+examples keep the original canonical request intact.
+
 **v2.1.3** is the current production standard. It introduces a complete Policy / Authorization Model (`@policy`), capability/effect classes, a fail-closed Runtime Guard, provenance artifact with hash-chain, and policy semantics versioning (`policy_version`).
 
 ---

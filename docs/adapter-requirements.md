@@ -1,5 +1,10 @@
 # Adapter Requirements
 
+> Scope: the rules here describe the original single-request mapping.
+> [RFC 0004](../rfcs/0004-turn-envelope/README.md) proposes a separate,
+> opt-in continuation profile with reversible semantic mapping rather
+> than identical container counts. It is not part of v2.1.3.
+
 ## Purpose
 
 This document defines **normative requirements** for FACET-compatible provider adapters.

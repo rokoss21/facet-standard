@@ -1,0 +1,247 @@
+{
+  "version": "facet.turn/1",
+  "calls": [
+    {
+      "id": "c1",
+      "name": "Inventory.lookup",
+      "arguments": {
+        "sku": "A"
+      }
+    },
+    {
+      "id": "c2",
+      "name": "Inventory.lookup",
+      "arguments": {
+        "sku": "B"
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "c1",
+      "kind": "tool_result",
+      "value": {
+        "units": 3
+      }
+    },
+    {
+      "id": "c2",
+      "kind": "tool_error",
+      "code": "unavailable"
+    }
+  ],
+  "clients": [
+    {
+      "provider_id": "openai-compat.v1",
+      "model": "chat-fixture",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": "Checking.",
+              "tool_calls": [
+                {
+                  "id": "c1",
+                  "type": "function",
+                  "function": {
+                    "name": "Inventory__lookup",
+                    "arguments": "{\"sku\":\"A\"}"
+                  }
+                },
+                {
+                  "id": "c2",
+                  "type": "function",
+                  "function": {
+                    "name": "Inventory__lookup",
+                    "arguments": "{\"sku\":\"B\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "tail": [
+        {
+          "role": "assistant",
+          "content": "Checking.",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "Inventory__lookup",
+                "arguments": "{\"sku\":\"A\"}"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "Inventory__lookup",
+                "arguments": "{\"sku\":\"B\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "{\"kind\":\"tool_result\",\"value\":{\"units\":3}}"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "{\"kind\":\"tool_error\",\"code\":\"unavailable\"}"
+        }
+      ]
+    },
+    {
+      "provider_id": "anthropic-messages.v1",
+      "model": "messages-fixture",
+      "response": {
+        "type": "message",
+        "stop_reason": "tool_use",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "opaque-fixture-only"
+          },
+          {
+            "type": "text",
+            "text": "Checking."
+          },
+          {
+            "type": "tool_use",
+            "id": "c1",
+            "name": "Inventory__lookup",
+            "input": {
+              "sku": "A"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Next."
+          },
+          {
+            "type": "redacted_thinking",
+            "data": "opaque-data-only"
+          },
+          {
+            "type": "tool_use",
+            "id": "c2",
+            "name": "Inventory__lookup",
+            "input": {
+              "sku": "B"
+            }
+          }
+        ]
+      },
+      "tail": [
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "opaque-fixture-only"
+            },
+            {
+              "type": "text",
+              "text": "Checking."
+            },
+            {
+              "type": "tool_use",
+              "id": "c1",
+              "name": "Inventory__lookup",
+              "input": {
+                "sku": "A"
+              }
+            },
+            {
+              "type": "text",
+              "text": "Next."
+            },
+            {
+              "type": "redacted_thinking",
+              "data": "opaque-data-only"
+            },
+            {
+              "type": "tool_use",
+              "id": "c2",
+              "name": "Inventory__lookup",
+              "input": {
+                "sku": "B"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "c1",
+              "content": "{\"kind\":\"tool_result\",\"value\":{\"units\":3}}",
+              "is_error": false
+            },
+            {
+              "type": "tool_result",
+              "tool_use_id": "c2",
+              "content": "{\"kind\":\"tool_error\",\"code\":\"unavailable\"}",
+              "is_error": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "case": "reversed",
+      "ids": [
+        "c2",
+        "c1"
+      ]
+    },
+    {
+      "case": "missing",
+      "ids": [
+        "c1"
+      ]
+    },
+    {
+      "case": "extra",
+      "ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "ids": [
+        "c1",
+        "c1"
+      ]
+    },
+    {
+      "case": "wrong",
+      "ids": [
+        "c1",
+        "c3"
+      ]
+    },
+    {
+      "case": "blank",
+      "ids": [
+        " ",
+        "c2"
+      ]
+    }
+  ]
+}
