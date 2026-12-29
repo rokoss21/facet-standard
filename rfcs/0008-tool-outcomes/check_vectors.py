@@ -33,7 +33,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     vectors = json.loads(Path(__file__).with_name("vectors.json").read_text(encoding="utf-8"))
     version = vectors["edition"]
-    spec = (root / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (root / "archive" / "facet-v2.2.0-alpha.2.md").read_text(encoding="utf-8")
     if f"**Version:** {version}\n" not in spec or f'facet_version: "{version}"' not in vectors["source"]:
         raise ValueError("edition drift")
     if len(vectors["cases"]) != 7:

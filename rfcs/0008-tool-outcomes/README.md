@@ -1,6 +1,6 @@
 # RFC 0008: Typed tool outcomes and public diagnostics
 
-**Status:** incorporated in [FACET 2.2.0-alpha.2](../../SPECIFICATION.md) §13.6.
+**Status:** incorporated in [FACET 2.2.0-alpha.2](../../archive/facet-v2.2.0-alpha.2.md) §13.6.
 TYPE-05 / TYPE-06, R-03 / R-06. This is a preview, not a release.
 
 ## Decision

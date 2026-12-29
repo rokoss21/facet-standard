@@ -1,0 +1,123 @@
+{
+  "edition": "2.2.0-alpha.3",
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.3\"\n@interface Stock\n  fn reserve(units: int<min=1>, details: any) -> string (effect=\"write\")\n@policy\n  allow: [{ op: \"tool_call\", name: \"Stock.reserve\", effect: \"write\" }]\n",
+  "descriptor": {
+    "profile": "facet.tool-contract/1",
+    "facet_version": "2.2.0-alpha.3",
+    "name": "Stock.reserve",
+    "effect": "write",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "details": {}
+      },
+      "required": [
+        "units",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "string"
+    }
+  },
+  "policy": {
+    "allow": [
+      {
+        "op": "tool_call",
+        "name": "Stock.reserve",
+        "effect": "write"
+      }
+    ]
+  },
+  "host_profile_id": "stock.offline.v1",
+  "attempts": [
+    {
+      "id": "attempt-one",
+      "args": {
+        "units": 2,
+        "details": {
+          "z/~": [
+            -0.5
+          ],
+          "a": 1.5
+        }
+      },
+      "outcome": "first",
+      "operation_id": "sha256:b774ed97f7ae0b763e63759ac1708b141f4bfb89130f4f9b6253c221fd1a3a0a",
+      "proposal_hash": "sha256:25d4f8be8297dbdf1a7d6f779662836ae8cb56b91697ad260a444b4de0b4442a"
+    },
+    {
+      "id": "attempt-two",
+      "args": {
+        "details": {
+          "a": 1.5,
+          "z/~": [
+            -0.5
+          ]
+        },
+        "units": 2
+      },
+      "outcome": "duplicate",
+      "operation_id": "sha256:b774ed97f7ae0b763e63759ac1708b141f4bfb89130f4f9b6253c221fd1a3a0a",
+      "proposal_hash": "sha256:25d4f8be8297dbdf1a7d6f779662836ae8cb56b91697ad260a444b4de0b4442a"
+    },
+    {
+      "id": "attempt-three",
+      "args": {
+        "units": 3,
+        "details": {
+          "a": 1.5,
+          "z/~": [
+            -0.5
+          ]
+        }
+      },
+      "outcome": "conflict",
+      "operation_id": "sha256:b774ed97f7ae0b763e63759ac1708b141f4bfb89130f4f9b6253c221fd1a3a0a",
+      "proposal_hash": "sha256:abd3825398129f10fa705f1dcde844d986816c31fbd8766a5dd7bbc14b3f9448"
+    },
+    {
+      "id": "attempt-four",
+      "actor": "other-actor",
+      "outcome": "conflict",
+      "operation_id": "sha256:b774ed97f7ae0b763e63759ac1708b141f4bfb89130f4f9b6253c221fd1a3a0a",
+      "proposal_hash": "sha256:bc95571e5c42c1c4daad2f348dd7e9d822ff4b19d36a432b136fc8f090d31123"
+    },
+    {
+      "id": "attempt-five",
+      "intent": "other-intent",
+      "outcome": "first",
+      "operation_id": "sha256:4980ec4b8181257c48233b2d960fe9c4a37d88d966b43c9b8a9d30a0d0b6d67c",
+      "proposal_hash": "sha256:b5c87ee4f940e88d12dc9d0f3eb23a3faa662f26968444275b4ea4adedb93a9d"
+    },
+    {
+      "id": "attempt-six",
+      "scope": "other-scope",
+      "outcome": "first",
+      "operation_id": "sha256:b0f6dd8fcfafa4f10e179847762d2ae5f1a262dac859a86208da90f8882f798e",
+      "proposal_hash": "sha256:dd7c1a0b51e45067d40345a68582e8e9dbfcce84a287a21781e305d8071489bf"
+    },
+    {
+      "id": "attempt-seven",
+      "outcome": "duplicate",
+      "operation_id": "sha256:b774ed97f7ae0b763e63759ac1708b141f4bfb89130f4f9b6253c221fd1a3a0a",
+      "proposal_hash": "sha256:25d4f8be8297dbdf1a7d6f779662836ae8cb56b91697ad260a444b4de0b4442a"
+    }
+  ],
+  "document_hash": "sha256:9b10f2621a681a2e592104b4bce0c6fac9207a2f66a693df763bab6ee0178d30",
+  "schema_hash": "sha256:ea079b0bc9eadc41bbb3dc1a2847a5ecf711b59485ad8f189e1b9e5871aee044",
+  "policy_hash": "sha256:384e2a8dbc1ab51561f59b3a204c17f7b2d161a157c1ad3e4ae0aab71ab944eb",
+  "handles": {
+    "scope": "sha256:2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601",
+    "intent": "sha256:3a4c15e51a0dff4a561a2966e5bd7d49b6914f42ff3cd950832b476ee6ac25f8",
+    "actor": "sha256:28b343cb4e6278763f24c8c2e9a4a79427250538f4e5de2601fbef8996a31a14",
+    "other-actor": "sha256:abe80726c577ae10a258309316378572e2f50d31a94269e775a9c6707e75cb56",
+    "other-intent": "sha256:e6094b56a34d88ac41546134a702dccfaf12f1054381cbf836c7fbc86ffeb943",
+    "other-scope": "sha256:6cfd9bca2e9ff2c4d07fcf779f0bd23af21e7c87182a0bfdef6a2f9211e9f4ba"
+  }
+}
