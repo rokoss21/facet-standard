@@ -1,0 +1,337 @@
+{
+  "version": "facet.evidence/2",
+  "context": {
+    "profile": "hypervisor",
+    "mode": "exec"
+  },
+  "guards": {
+    "allow": {
+      "attestation": null,
+      "metadata": {
+        "document_hash": "sha256:bb43b5aa6892c7dccb83c32fa9ac09c665f74c8c63b86646b481e7b94a161e6e",
+        "facet_version": "2.1.3",
+        "host_profile_id": "local.default.v1",
+        "policy_hash": "sha256:00b3fdce5d22157b7da97798190d94d182244e093f0bfa5004933364da81a09e",
+        "policy_version": "1"
+      },
+      "provenance": {
+        "events": [
+          {
+            "decision": "allowed",
+            "effect_class": null,
+            "input_hash": "sha256:e950976482bcebf642c3e6a0c59e592e1e2ee1e181e8ac001ca6a3e716a7f06e",
+            "mode": "exec",
+            "name": "system#1",
+            "op": "message_emit",
+            "policy_rule_id": null,
+            "seq": 1
+          },
+          {
+            "decision": "allowed",
+            "effect_class": null,
+            "input_hash": "sha256:afbca92c15fd4967a1ae107ff917b64a2ddbd103923c642efe6cc0f46d0fa40f",
+            "mode": "exec",
+            "name": "user#1",
+            "op": "message_emit",
+            "policy_rule_id": null,
+            "seq": 2
+          },
+          {
+            "decision": "allowed",
+            "effect_class": "read",
+            "input_hash": "sha256:2109676f838e10de0ad3bb25f69d7178a170ea6a5daed4deff1045efbe7453e6",
+            "mode": "exec",
+            "name": "WeatherAPI.get_current",
+            "op": "tool_expose",
+            "policy_rule_id": "allow-expose-weather",
+            "seq": 3
+          },
+          {
+            "decision": "allowed",
+            "effect_class": "read",
+            "input_hash": "sha256:82ff86589bb88341e6587b1f1ff39a18c6922bb7267d5c7299bd475576717054",
+            "mode": "exec",
+            "name": "WeatherAPI.get_current",
+            "op": "tool_call",
+            "policy_rule_id": "allow-call-weather",
+            "seq": 4
+          }
+        ],
+        "hash_chain": {
+          "algo": "sha256",
+          "head": "sha256:a085aaf2db420c66a3eb08cc00a2ce71c966e9372602e89a06e516953c77d047"
+        }
+      }
+    },
+    "deny": {
+      "attestation": null,
+      "metadata": {
+        "document_hash": "sha256:98fd9d53b20633c3aaefc2d2139beba76f5ebfbe31598ac4dc5719a2c769a488",
+        "facet_version": "2.1.3",
+        "host_profile_id": "local.default.v1",
+        "policy_hash": "sha256:575fe815116d8fb6969264102171934c11a524144c41a387132a705029fe761f",
+        "policy_version": "1"
+      },
+      "provenance": {
+        "events": [
+          {
+            "decision": "allowed",
+            "effect_class": null,
+            "input_hash": "sha256:e950976482bcebf642c3e6a0c59e592e1e2ee1e181e8ac001ca6a3e716a7f06e",
+            "mode": "exec",
+            "name": "system#1",
+            "op": "message_emit",
+            "policy_rule_id": null,
+            "seq": 1
+          },
+          {
+            "decision": "allowed",
+            "effect_class": null,
+            "input_hash": "sha256:afbca92c15fd4967a1ae107ff917b64a2ddbd103923c642efe6cc0f46d0fa40f",
+            "mode": "exec",
+            "name": "user#1",
+            "op": "message_emit",
+            "policy_rule_id": null,
+            "seq": 2
+          },
+          {
+            "decision": "allowed",
+            "effect_class": "read",
+            "input_hash": "sha256:2109676f838e10de0ad3bb25f69d7178a170ea6a5daed4deff1045efbe7453e6",
+            "mode": "exec",
+            "name": "WeatherAPI.get_current",
+            "op": "tool_expose",
+            "policy_rule_id": "allow-expose-weather",
+            "seq": 3
+          },
+          {
+            "decision": "denied",
+            "effect_class": "read",
+            "error_code": "F454",
+            "input_hash": "sha256:82ff86589bb88341e6587b1f1ff39a18c6922bb7267d5c7299bd475576717054",
+            "mode": "exec",
+            "name": "WeatherAPI.get_current",
+            "op": "tool_call",
+            "policy_rule_id": null,
+            "seq": 4
+          }
+        ],
+        "hash_chain": {
+          "algo": "sha256",
+          "head": "sha256:0191aebabfaa5d380352942015c13bc8e337b5e19b9bc27c70791baa896bc3e8"
+        }
+      }
+    }
+  },
+  "metadata": {
+    "allow": {
+      "profile": "hypervisor",
+      "mode": "exec",
+      "run_id": "fixture-run",
+      "turn": 1,
+      "call_id": "demo-1",
+      "provider_id": "unknown-provider",
+      "provider_version": "scripted/1",
+      "canonical_request_hash": "sha256:f32661b33e51edc28ef50687626f7aae531ba3669cd3a6fe3bd101c8fd8c67fe",
+      "provider_request_hash": "sha256:f32661b33e51edc28ef50687626f7aae531ba3669cd3a6fe3bd101c8fd8c67fe",
+      "provider_response_hash": "sha256:7dfb2a90765d9f140201181018343265ecdd1a8fef8553269410b32c72e4199c",
+      "scope_hash": "sha256:9e406a6da06e38f94167f7f6b22fa4e9b46a74c6e9c43f0807a5e8ed0f7e08d0",
+      "intent_hash": "sha256:6edafc440338923d73952a333d4db1f96ab71f0966119cabf28efc34b9ce1959",
+      "operation_id": "sha256:ebf410faf65baeeaa66816f8d5364902d8f7ff3210e8f87dc1635c8ba9a1d80f",
+      "schema_hash": "sha256:d985ff3e8164b409491fcf6de2c540683089700b8566f227fcbb46545254395d",
+      "snapshot_hash": "sha256:db5100449cee7ec250ba05ecfd74a10f199766abb53c8090015185e4f673ce0e",
+      "binding_hash": "sha256:20c6ac61720f9ca45785521c17a848a1821825cd18d46e2bc16d90bc289bf546",
+      "guard_head": "sha256:a085aaf2db420c66a3eb08cc00a2ce71c966e9372602e89a06e516953c77d047"
+    },
+    "deny": {
+      "profile": "hypervisor",
+      "mode": "exec",
+      "run_id": "fixture-run",
+      "turn": 1,
+      "call_id": "demo-1",
+      "provider_id": "unknown-provider",
+      "provider_version": "scripted/1",
+      "canonical_request_hash": "sha256:9e26f3f7cf386790bc10fccddfd4effbce504ddef0b08e8f39cbe384a4ee8941",
+      "provider_request_hash": "sha256:9e26f3f7cf386790bc10fccddfd4effbce504ddef0b08e8f39cbe384a4ee8941",
+      "provider_response_hash": "sha256:7dfb2a90765d9f140201181018343265ecdd1a8fef8553269410b32c72e4199c",
+      "scope_hash": "sha256:9e406a6da06e38f94167f7f6b22fa4e9b46a74c6e9c43f0807a5e8ed0f7e08d0",
+      "intent_hash": "sha256:6edafc440338923d73952a333d4db1f96ab71f0966119cabf28efc34b9ce1959",
+      "operation_id": "sha256:3c92a5adb93d473d9c35f1f770d952f251550bbd7c490ba6b79ef72b97e947e1",
+      "schema_hash": "sha256:d985ff3e8164b409491fcf6de2c540683089700b8566f227fcbb46545254395d",
+      "snapshot_hash": "sha256:db5100449cee7ec250ba05ecfd74a10f199766abb53c8090015185e4f673ce0e",
+      "binding_hash": "sha256:9376ce0ff1d64670e8265d3a14096f18bab8ac506c25a791d1e1eadf5e36c8b4",
+      "guard_head": "sha256:0191aebabfaa5d380352942015c13bc8e337b5e19b9bc27c70791baa896bc3e8"
+    }
+  },
+  "seeds": {
+    "allow": {
+      "legacy": "sha256:9fff2c5c9b28800583650aeb2ab8a6eefd39e5090087296ea7fd0fc2c95b0c60",
+      "receipt": "sha256:35d18c2d4728d7c54ac2e31c5839416f2c6093e9bf2030315b81ebf1bdf06829"
+    },
+    "deny": {
+      "legacy": "sha256:9308461c744b80399f4b4506dc1eef203e912536ea3d8ca156c525bac2416a62",
+      "receipt": "sha256:0cd35625d683687ed8f15809002865d65a0b69abe774b984d939abc93bd70b65"
+    }
+  },
+  "cases": [
+    {
+      "id": "success",
+      "guard": "allow",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "authorized"
+        },
+        {
+          "seq": 3,
+          "state": "reserved"
+        },
+        {
+          "seq": 4,
+          "state": "dispatching"
+        },
+        {
+          "seq": 5,
+          "state": "succeeded",
+          "result_hash": "sha256:7ea787c8e68e6270ad1807099496e1011dfb0c6e9832bb1ab1436d88beb3f217"
+        }
+      ],
+      "head": "sha256:391deb5ea8475f45ec407ac33ae7b2cf236bf696cc03bdc4a35c4d707cf88968"
+    },
+    {
+      "id": "deny",
+      "guard": "deny",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "denied",
+          "code": "F454"
+        }
+      ],
+      "head": "sha256:9a3d3fb067cf9eb55408cb40d51a7d6e23646389bfe2d2614fb1079fd1838ba6"
+    },
+    {
+      "id": "cancelled",
+      "guard": "allow",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "authorized"
+        },
+        {
+          "seq": 3,
+          "state": "cancelled"
+        }
+      ],
+      "head": "sha256:17cc5a284eb9c131f1681774744e7ffc02e3daf08e52268abf9376c5d9534c7b"
+    },
+    {
+      "id": "failed",
+      "guard": "allow",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "authorized"
+        },
+        {
+          "seq": 3,
+          "state": "reserved"
+        },
+        {
+          "seq": 4,
+          "state": "dispatching"
+        },
+        {
+          "seq": 5,
+          "state": "failed_confirmed",
+          "error_hash": "sha256:75b52840b8da6a7905ac1b59e385d792b0dd0fce1e39de0e2ea9f3646ebc0593"
+        }
+      ],
+      "head": "sha256:2a724bf853acc53bc55f3a4cc7b1f1bf82dab8ad6ed1e84653451b68dc58c248"
+    },
+    {
+      "id": "unknown",
+      "guard": "allow",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "authorized"
+        },
+        {
+          "seq": 3,
+          "state": "reserved"
+        },
+        {
+          "seq": 4,
+          "state": "dispatching"
+        },
+        {
+          "seq": 5,
+          "state": "unknown",
+          "error_hash": "sha256:eaf65a75d068b0855602a1c8c2f7f5ce2e9311575d4f6737ebf9ab9cd3e7145f"
+        }
+      ],
+      "head": "sha256:7889b0e964abff482dba8ea300f18525d07592a4bc14bbcf169ea276d2130dfa"
+    },
+    {
+      "id": "reconciled",
+      "guard": "allow",
+      "events": [
+        {
+          "seq": 1,
+          "state": "proposed",
+          "validation": "valid"
+        },
+        {
+          "seq": 2,
+          "state": "authorized"
+        },
+        {
+          "seq": 3,
+          "state": "reserved"
+        },
+        {
+          "seq": 4,
+          "state": "dispatching"
+        },
+        {
+          "seq": 5,
+          "state": "unknown",
+          "error_hash": "sha256:eaf65a75d068b0855602a1c8c2f7f5ce2e9311575d4f6737ebf9ab9cd3e7145f"
+        },
+        {
+          "seq": 6,
+          "state": "reconciled",
+          "outcome": "succeeded",
+          "receipt_hash": "sha256:e543fb3313362419862d367dada7e457f2cac56d5f0d68beea8001414bdeebe3"
+        }
+      ],
+      "head": "sha256:e35172a63cffb22ac1ea228192080f874436c0ff2b7b47827f9b754f67f77573"
+    }
+  ]
+}

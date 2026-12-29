@@ -29,6 +29,10 @@ from missing trusted evidence without changing the v2.1.3 policy language.
 proposes a separate history for tool calls and replies. Its two offline
 examples keep the original canonical request intact.
 
+[RFC 0005: Operation evidence](./rfcs/0005-operation-evidence/README.md)
+distinguishes permission from dispatch and outcome. The draft verifies
+historical Appendix F chains without rewriting them.
+
 **v2.1.3** is the current production standard. It introduces a complete Policy / Authorization Model (`@policy`), capability/effect classes, a fail-closed Runtime Guard, provenance artifact with hash-chain, and policy semantics versioning (`policy_version`).
 
 ---

@@ -114,7 +114,11 @@ It captures:
 
 The hash-chain seed includes `facet_version`, `host_profile_id`, `document_hash`, `policy_hash`, `policy_version`, `profile`, and `mode`. This makes the chain unique to the specific execution configuration — it cannot be confused with a chain from a different policy version or mode even if the document is identical.
 
-The Execution Artifact enables **tamper-evident audit trails** for regulated environments.
+An internal hash match alone does not authenticate the producer or prove
+that an allowed action ran. Keep a trusted reference head separately.
+Appendix F.2 omits profile and mode; the verifier needs both from the
+original execution context. [Draft RFC 0005](../rfcs/0005-operation-evidence/README.md)
+describes a separate receipt for operation outcomes, not a v2.1.3 guarantee.
 
 ---
 
