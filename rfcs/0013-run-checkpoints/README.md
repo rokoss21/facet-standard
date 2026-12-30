@@ -1,6 +1,6 @@
 # RFC 0013: Bounded storage and run checkpoints
 
-Incorporated in [FACET 2.2.0-alpha.7](../../SPECIFICATION.md) §13.11.
+Incorporated in [FACET 2.2.0-alpha.7](../../archive/facet-v2.2.0-alpha.7.md) §13.11.
 
 The business budget and available disk space are different limits. A rejected
 or free attempt still consumes space. Limit storage even when charge is zero.

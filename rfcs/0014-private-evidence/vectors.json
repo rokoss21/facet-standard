@@ -1,0 +1,10 @@
+{
+  "edition": "2.2.0-alpha.8",
+  "outcomes": {
+    "completed": "sha256:7a6a54b53844dd4c7a1754c5eba6e24306f625127ee73902a2b66003ecefd67f",
+    "policy_denied": "sha256:4dcb1a325ee5c405d9520f7a24551a30ff84b6b9f8a9d03a36c32fb8a8b4370b",
+    "handler_failed": "sha256:36ff889e24f0e6ecbf91b45d12efb1e1755d564e9f1acbe78a429fea8517d211",
+    "incomplete": "sha256:3049145e9a91c0f90e4b1177fab200ba5a5f884176ec613068b6ee971b4c3d9e",
+    "succeeded": "sha256:45b18cd4cf0ff3ca1c0c7de69cc879af1d74008477fac3d76b1ea9ecfec82a10"
+  }
+}
