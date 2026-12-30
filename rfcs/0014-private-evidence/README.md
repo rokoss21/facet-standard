@@ -1,6 +1,6 @@
 # RFC 0014: Private evidence, public outcomes
 
-Incorporated in [FACET 2.2.0-alpha.8](../../SPECIFICATION.md) §13.12.
+Incorporated in [FACET 2.2.0-alpha.8](../../archive/facet-v2.2.0-alpha.8.md) §13.12.
 
 A terminal transcript is often collected by CI. Even a hash of a short input
 can identify it. Keep the original Appendix F, attempt receipts and run journals

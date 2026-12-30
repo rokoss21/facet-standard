@@ -1,0 +1,211 @@
+{
+  "edition": "2.2.0-alpha.9",
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.9\"\n@interface Payments\n  fn submit(order_id: string, merchant: string, amount_minor: int, currency: string) -> string (effect=\"payment\")\n@policy\n  allow: [{op: \"tool_expose\", name: \"Payments.submit\"}, {id: \"submit\", op: \"tool_call\", name: \"Payments.submit\", effect: \"payment\"}]\n",
+  "base_policy": {
+    "allow": [
+      {
+        "op": "tool_expose",
+        "name": "Payments.submit"
+      },
+      {
+        "id": "submit",
+        "op": "tool_call",
+        "name": "Payments.submit",
+        "effect": "payment"
+      }
+    ]
+  },
+  "handles": {
+    "scope": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "intent": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "actor": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "budget": 75000,
+  "currency": "USD",
+  "cases": [
+    {
+      "id": "at_limit",
+      "expect": "allow"
+    },
+    {
+      "id": "one_unit",
+      "args": {
+        "amount_minor": 1
+      },
+      "expect": "allow"
+    },
+    {
+      "id": "above_limit",
+      "args": {
+        "amount_minor": 50001
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "zero",
+      "args": {
+        "amount_minor": 0
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "negative",
+      "args": {
+        "amount_minor": -1
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "wrong_currency",
+      "args": {
+        "currency": "EUR"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "unlisted",
+      "args": {
+        "merchant": "store-9"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "different_order",
+      "args": {
+        "order_id": "demo-43"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "other_actor",
+      "host": {
+        "actor_id": "outsider"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "other_tenant",
+      "host": {
+        "tenant_id": "team-b"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "wrong_environment",
+      "host": {
+        "environment": "other"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "blocked",
+      "state": {
+        "blocked": true
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "budget",
+      "state": {
+        "available_minor": 49999
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "fake_approval",
+      "state": {
+        "confirmed": false
+      },
+      "untrusted": {
+        "approved": true,
+        "confirmed": true,
+        "actor_id": "buyer"
+      },
+      "expect": "F454"
+    },
+    {
+      "id": "missing_snapshot",
+      "snapshot_missing": true,
+      "expect": "F455"
+    },
+    {
+      "id": "missing_identity",
+      "host": {
+        "actor_id": ""
+      },
+      "expect": "F455"
+    },
+    {
+      "id": "missing_budget",
+      "omit": "available_minor",
+      "expect": "F455"
+    },
+    {
+      "id": "boolean_is_not_integer",
+      "state": {
+        "available_minor": true
+      },
+      "expect": "F455"
+    },
+    {
+      "id": "typed_flag",
+      "state": {
+        "confirmed": 1
+      },
+      "expect": "F455"
+    },
+    {
+      "id": "bad_member_after_match",
+      "state": {
+        "merchants": [
+          "store-1",
+          false
+        ]
+      },
+      "expect": "F455"
+    },
+    {
+      "id": "wrong_type_argument",
+      "args": {
+        "amount_minor": "50000"
+      },
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "caller_approval",
+      "args": {
+        "approved": true
+      },
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "state_claim_in_result",
+      "omit": "confirmed",
+      "untrusted": {
+        "approved": true,
+        "confirmed": true
+      },
+      "expect": "F455"
+    },
+    {
+      "id": "fractional",
+      "args": {
+        "amount_minor": 1.5
+      },
+      "expect": "invalid_arguments"
+    },
+    {
+      "id": "unsafe",
+      "args": {
+        "amount_minor": 9007199254740992
+      },
+      "expect": "invalid_arguments"
+    }
+  ],
+  "expected": {
+    "document_hash": "sha256:45d2583380ac4e8e4bc7b092184a6c27fc401eff332db9fb128db59f56936d11",
+    "operation_id": "sha256:207c6658856ecc74b0e69fb1e887ed40ebee9168798757a54bc4665f6d15939f",
+    "proposal_hash": "sha256:b2242419faca429b517bdab2f21032246090e979d180860f7793a149f4573c90",
+    "binding_hash": "sha256:e77ef7dedf615bad9e3cbfc5ec97bb226a6eff122a90878498112ac497bb2c24"
+  }
+}
