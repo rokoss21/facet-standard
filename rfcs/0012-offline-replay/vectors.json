@@ -1,0 +1,79 @@
+{
+  "edition": "2.2.0-alpha.6",
+  "source": "@meta\n  facet_version: \"2.2.0-alpha.6\"\n@interface Stock\n  fn reserve(units: int<min=1>, details: any) -> string (effect=\"write\")\n@policy\n  allow: [{ op: \"tool_call\", name: \"Stock.reserve\", effect: \"write\" }]\n",
+  "handles": {
+    "scope": "sha256:2e543a502d97d3080df6611378d8c52c36b93c71e7bf0d78b19a12451f142601",
+    "intent": "sha256:3a4c15e51a0dff4a561a2966e5bd7d49b6914f42ff3cd950832b476ee6ac25f8",
+    "actor": "sha256:28b343cb4e6278763f24c8c2e9a4a79427250538f4e5de2601fbef8996a31a14",
+    "other-actor": "sha256:abe80726c577ae10a258309316378572e2f50d31a94269e775a9c6707e75cb56",
+    "other-intent": "sha256:e6094b56a34d88ac41546134a702dccfaf12f1054381cbf836c7fbc86ffeb943",
+    "other-scope": "sha256:6cfd9bca2e9ff2c4d07fcf779f0bd23af21e7c87182a0bfdef6a2f9211e9f4ba"
+  },
+  "host_profile_id": "stock.offline.v1",
+  "descriptor": {
+    "profile": "facet.tool-contract/1",
+    "facet_version": "2.2.0-alpha.6",
+    "name": "Stock.reserve",
+    "effect": "write",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "details": {}
+      },
+      "required": [
+        "units",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "string"
+    }
+  },
+  "policy": {
+    "allow": [
+      {
+        "op": "tool_call",
+        "name": "Stock.reserve",
+        "effect": "write"
+      }
+    ]
+  },
+  "args": {
+    "units": 4,
+    "details": null
+  },
+  "canonical": {
+    "messages": [],
+    "tools": [],
+    "metadata": {
+      "fixture": true
+    }
+  },
+  "request": {
+    "tools": [
+      "Stock.reserve"
+    ]
+  },
+  "response": {
+    "call": "call-1"
+  },
+  "snapshot": {
+    "stock": 10
+  },
+  "result": "reserved",
+  "heads": {
+    "rejected": "sha256:de0d83c8aeddddb93b57aba9fa702cea46b21f67f77704caa5b7a06722b095be",
+    "reserved": "sha256:0a8d2f90be75eb30edcbd467d6d8d9e8de3bda4e7bb2498052bcd2388a98f0ab",
+    "cancelled": "sha256:d921b3d791257b4061f7197ec223c3e0c954f98ff9a830c465eaee6a9a31227a",
+    "dispatching": "sha256:1ca0a57ab16bf6f4f2d34dc5fba77f1d0fc438fd7d8d11886d3884d9f95afac4",
+    "succeeded": "sha256:27785d0be8b91fa5c59417ff46c8639afd4eb5923e1d8b894283e9c8d37e74c6",
+    "failed_confirmed": "sha256:c6fa172ad5a7cc45fa5d7a955828b293042c2191d03032dddc0565ce152134ca",
+    "unknown": "sha256:56a4efa323d0664a1288f2998417aafa7d665d0edbebbee214c979d7a3eb207c",
+    "reconciled": "sha256:eb416db14243ad5ce1576abbcf7dbdc29036d6f56992592f03e0fc18398eabc0"
+  }
+}

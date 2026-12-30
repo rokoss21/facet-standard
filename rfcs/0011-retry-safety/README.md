@@ -1,6 +1,6 @@
 # RFC 0011: Retry safety across workers
 
-Incorporated in [FACET 2.2.0-alpha.5](../../SPECIFICATION.md) §13.9.
+Incorporated in [FACET 2.2.0-alpha.5](../../archive/facet-v2.2.0-alpha.5.md) §13.9.
 An allow is neither an ACK nor a durable mutation. No provider ID grants a new intent.
 
 | Latest dispatched attempt | Next step |
