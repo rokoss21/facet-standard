@@ -91,6 +91,35 @@ and [Messages content blocks](https://platform.claude.com/docs/en/api/messages).
 Strict reply order, session-unique IDs and tagged content are FACET host
 choices, not universal vendor requirements.
 
+## Stateless Responses mapping (ADP-08, R-10)
+
+The [third recording](responses.json) extends this draft, not the normative
+language or §18. The offline `openai-responses.v1` profile uses an explicit
+model, `store: false`, encrypted reasoning inclusion, one ordered `input`
+message per text message and flat `type: function` tools with `strict: true`.
+It makes the closed operation parameter list explicit at the root with
+`additionalProperties: false`. Keep required fields and property schemas
+intact. Reject open maps, unrestricted values, unions, standalone null,
+unmapped media and other unsupported schemas rather than silently weakening
+strictness or translating through Chat.
+
+Accept only a completed response for the fixed model. Check every item,
+including the last, before exposing any call. Preserve the whole ordered
+`output` sequence: assistant messages with plain output text, reasoning
+items with opaque encrypted content, and client function calls with JSON
+object arguments encoded as strings. Preserve message phases and original
+argument strings. Reasoning is private continuation data, not display text.
+Reject refusal, errors, incomplete or unknown items, missing protected
+data, reused item IDs or reused call IDs. Item IDs and call IDs are
+separate session namespaces.
+
+Append those items to `input`, then one `function_call_output` per call.
+Use the call's `call_id`, **not** the item's `id`, and compact tagged reply
+JSON in `output`. No server-side history, streaming, hosted tools or
+inference. This is a deliberately narrow client profile, not a claim
+about every model. See [function calling](https://developers.openai.com/api/docs/guides/function-calling)
+and [stateless reasoning](https://developers.openai.com/api/docs/guides/reasoning).
+
 ## Executable examples
 
 [Two recordings](vectors.json) call the same tool twice with different
@@ -98,5 +127,5 @@ arguments. Both carry a success and a recoverable error. The Messages
 fixture additionally interleaves text and synthetic protected data.
 `tail` is exactly the suffix after the base conversation, not a replacement
 for the base. Run `python3 rfcs/0004-turn-envelope/check_vectors.py` to
-reverse both mappings and check six invalid reply orders. This fixture
+reverse all three mappings and check six invalid reply orders. This fixture
 checker does not call providers or execute handlers.

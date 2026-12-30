@@ -1,0 +1,139 @@
+{
+  "provider_id": "openai-responses.v1",
+  "model": "responses-fixture",
+  "request": {
+    "model": "responses-fixture",
+    "store": false,
+    "include": [
+      "reasoning.encrypted_content"
+    ],
+    "input": [
+      {
+        "role": "system",
+        "content": "Only report available stock."
+      },
+      {
+        "role": "system",
+        "content": "Keep product codes unchanged."
+      },
+      {
+        "role": "user",
+        "content": "Check A and B."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "Inventory__lookup",
+        "description": "Inventory",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    ]
+  },
+  "response": {
+    "object": "response",
+    "id": "resp_1",
+    "model": "responses-fixture",
+    "status": "completed",
+    "error": null,
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [],
+        "encrypted_content": "opaque-fixture"
+      },
+      {
+        "type": "function_call",
+        "id": "fc_1",
+        "call_id": "c1",
+        "name": "Inventory__lookup",
+        "arguments": "{ \"sku\": \"A\" }",
+        "status": "completed"
+      },
+      {
+        "type": "message",
+        "id": "msg_1",
+        "role": "assistant",
+        "status": "completed",
+        "phase": "commentary",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Checking.",
+            "annotations": []
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "id": "fc_2",
+        "call_id": "c2",
+        "name": "Inventory__lookup",
+        "arguments": "{ \"sku\": \"B\" }",
+        "status": "completed"
+      }
+    ]
+  },
+  "tail": [
+    {
+      "type": "reasoning",
+      "id": "rs_1",
+      "summary": [],
+      "encrypted_content": "opaque-fixture"
+    },
+    {
+      "type": "function_call",
+      "id": "fc_1",
+      "call_id": "c1",
+      "name": "Inventory__lookup",
+      "arguments": "{ \"sku\": \"A\" }",
+      "status": "completed"
+    },
+    {
+      "type": "message",
+      "id": "msg_1",
+      "role": "assistant",
+      "status": "completed",
+      "phase": "commentary",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Checking.",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "fc_2",
+      "call_id": "c2",
+      "name": "Inventory__lookup",
+      "arguments": "{ \"sku\": \"B\" }",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "{\"kind\":\"tool_result\",\"value\":{\"units\":3}}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "c2",
+      "output": "{\"kind\":\"tool_error\",\"code\":\"unavailable\"}"
+    }
+  ]
+}

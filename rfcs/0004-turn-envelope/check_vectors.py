@@ -16,10 +16,25 @@ def correlated(calls, ids):
 
 
 def recover(client):
-    assistant, *rest = client["tail"]
-    require(assistant["role"] == "assistant", "wrong role")
     raw = client["response"]
-    if client["provider_id"] == "openai-compat.v1":
+    if client["provider_id"] == "openai-responses.v1":
+        request = client["request"]
+        tool, = request["tools"]
+        require(request["store"] is False and tool["strict"] is True and
+                tool["parameters"]["additionalProperties"] is False and
+                tool["name"] == "Inventory__lookup", "wrong Responses capability")
+        require(raw["status"] == "completed" and raw["model"] == request["model"],
+                "wrong Responses envelope")
+        items = raw["output"]
+        require(client["tail"][:len(items)] == items, "changed Responses items")
+        calls = [(c["call_id"], c["name"], json.loads(c["arguments"]))
+                 for c in items if c["type"] == "function_call"]
+        rest = client["tail"][len(items):]
+        require(all(r["type"] == "function_call_output" for r in rest), "wrong output")
+        replies = [(r["call_id"], json.loads(r["output"])) for r in rest]
+    elif client["provider_id"] == "openai-compat.v1":
+        assistant, *rest = client["tail"]
+        require(assistant["role"] == "assistant", "wrong role")
         require(raw["choices"] == [{"finish_reason": "tool_calls", "message": assistant}],
                 "changed Chat assistant")
         calls = [(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"]))
@@ -28,6 +43,8 @@ def recover(client):
         replies = [(r["tool_call_id"], json.loads(r["content"])) for r in rest]
     else:
         require(client["provider_id"] == "anthropic-messages.v1", "unknown profile")
+        assistant, *rest = client["tail"]
+        require(assistant["role"] == "assistant", "wrong role")
         require(raw["stop_reason"] == "tool_use" and raw["content"] == assistant["content"],
                 "changed or reordered Messages blocks")
         calls = [(b["id"], b["name"], b["input"]) for b in assistant["content"]
@@ -50,13 +67,15 @@ def check(v):
     require(v["version"] == "facet.turn/1", "unsupported envelope version")
     require([c["provider_id"] for c in v["clients"]] ==
             ["openai-compat.v1", "anthropic-messages.v1"], "profiles missing")
-    for client in v["clients"]:
+    responses = json.loads(Path(__file__).with_name("responses.json").read_text(encoding="utf-8"))
+    require(responses["provider_id"] == "openai-responses.v1", "wrong Responses profile")
+    for client in [*v["clients"], responses]:
         calls, results = recover(client)
         require(calls == v["calls"] and results == v["results"], "lost call or result")
         require(correlated(calls, [r["id"] for r in results]), "wrong order")
         for case in v["reject"]:
             require(not correlated(calls, case["ids"]), case["case"])
-    print(f"Two native tails round-trip; {len(v['reject'])} invalid ID lists rejected per client.")
+    print(f"Three native tails round-trip; {len(v['reject'])} invalid ID lists rejected per client.")
 
 
 if __name__ == "__main__":
