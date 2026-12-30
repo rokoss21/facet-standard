@@ -51,18 +51,23 @@ still require agreement; no verifier may infer them from a digest.
 
 ```facet
 @vars
-  answer: "hello" |> counted($query |> trim(), tags=[{name: $query |> trim()}])
+  answer: "hello" |> x.test.counted($query |> trim(), tags=[{name: $query |> trim()}])
   query: @input(type="string")
 @policy
-  allow: [{op: "lens_call", name: "counted", effect: "network"}]
+  allow: [{op: "lens_call", name: "x.test.counted", effect: "network"}]
 ```
 
-`counted` is a synthetic Level-1 fixture, not a standard lens. With
+`x.test.counted` is a synthetic Level-1 host lens (§2.2), not a standard lens. With
 `query = " alpha "`, the handler sees `["alpha"]` and
 `{"tags":[{"name":"alpha"}]}`. Whitespace changes before trimming do
 not affect the key; changing to `"beta"` must miss the first cache.
-Replacing the expression with `"hello" |> llm_call("inner" |> counted())`
+Replacing the expression with `"hello" |> x.fct.llm_call("inner" |> x.test.counted())`
+in a host with that second Level-1 fixture registered but
 without an outer grant yields F454 and zero calls to either handler.
+
+The full registry name is part of the input. Historical `counted` vectors
+remain regression fixtures only. Neither their cache entries nor entries
+for `x.other.counted` can satisfy a lookup for `x.test.counted`.
 
 Run `python3 rfcs/0006-lens-inputs/check_vectors.py` to reproduce the
 materialized input digests independently. No external services are used.
