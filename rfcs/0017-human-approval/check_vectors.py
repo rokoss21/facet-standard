@@ -38,7 +38,7 @@ def payload(case):
 
 def check():
     root = Path(__file__).resolve().parent
-    spec = (root.parents[1] / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (root.parents[1] / "archive/facet-v2.2.0-alpha.11.md").read_text(encoding="utf-8")
     rows = json.loads((root / "vectors.json").read_text(encoding="utf-8"))
     assert [row["decision"] for row in rows] == ["allow", "deny"]
     for row in rows:

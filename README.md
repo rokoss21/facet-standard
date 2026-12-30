@@ -1,7 +1,7 @@
 # FACET Language Standard
 
 [![Production](https://img.shields.io/badge/production-2.1.3-196c68)](./archive/facet-v2.1.3.md)
-[![Preview](https://img.shields.io/badge/preview-2.2.0--alpha.11-935119)](./SPECIFICATION.md)
+[![Preview](https://img.shields.io/badge/preview-2.2.0--alpha.12-935119)](./SPECIFICATION.md)
 [![License](https://img.shields.io/badge/license-MIT-44546a)](./LICENSE)
 
 **FACET defines how to construct an AI request from a contract.** It specifies
@@ -16,14 +16,15 @@ The result is a provider-independent request, not a prediction of the model's an
 | Document | Status | Use it for |
 |---|---|---|
 | [FACET 2.1.3](./archive/facet-v2.1.3.md) | Production recommendation | Existing contracts and inputs without a selector |
-| [FACET 2.2.0-alpha.11](./SPECIFICATION.md) | Development specification | Opt-in testing of typed operations, portable Core and guarded execution |
+| [FACET 2.2.0-alpha.12](./SPECIFICATION.md) | Development specification | Opt-in testing of typed operations, portable Core and guarded execution |
 | [Earlier editions](./archive/) | Historical texts and previews | Reading an existing contract or verifying its evidence against the right version |
 
-`main` carries the latest **draft**, not a replacement for 2.1.3. The
+This **review draft** is not a replacement for 2.1.3. The
 [reference compiler](https://github.com/rokoss21/facet-compiler) has its own version:
-`fct 0.2.0-alpha.11` on `master`, distinct from the
+`fct 0.2.0-alpha.12` on `review/provider-turn-safety`, distinct from the
 [released v0.1.4 binary](https://github.com/rokoss21/facet-compiler/releases/tag/v0.1.4).
-The policy semantics identifier is `"1"` for both editions above.
+Policy version `"2"` requires an explicit `tool_expose` allow rule. Production
+and previews through alpha.11 retain policy version `"1"`.
 
 ## Read a contract
 
@@ -32,7 +33,7 @@ Use the development compiler and name the file `hello.facet`:
 
 ```facet
 @meta
-  facet_version: "2.2.0-alpha.11"
+  facet_version: "2.2.0-alpha.12"
 
 @context
   budget: 3
@@ -79,6 +80,7 @@ external services remain outside the language standard.
 | How do types constrain tool parameters and results? | [Signatures](./rfcs/0007-interface-constraints/README.md) and [typed outcomes](./rfcs/0008-tool-outcomes/README.md) |
 | How do hosts distinguish a retry from a new operation? | [Operation identity](./rfcs/0009-operation-identity/README.md), [ledger](./rfcs/0010-operation-ledger/README.md) and [retry safety](./rfcs/0011-retry-safety/README.md) |
 | What can be reconstructed without calling a tool? | [Offline replay](./rfcs/0012-offline-replay/README.md), [checkpoints](./rfcs/0013-run-checkpoints/README.md) and [private evidence](./rfcs/0014-private-evidence/README.md) |
+| How do I make a tool visible without authorizing calls? | [Explicit tool exposure](./rfcs/0018-tool-exposure/README.md) |
 | Who supplies authority? | [Trusted dispatch](./rfcs/0015-guarded-dispatch/README.md) and [one-use human approval](./rfcs/0017-human-approval/README.md) |
 | How should a minimal renderer behave? | [Portable Core and multiline literals](./rfcs/0016-portable-core/README.md) |
 
