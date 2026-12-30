@@ -1,216 +1,75 @@
 # Token Box Model
 
-## Purpose
+This is a guide to **Phase 4 in Hypervisor**, not a separate specification.
+Use §§10.4, 11, 12 and 18 of the [selected edition](../SPECIFICATION.md)
+or the [frozen production text](../archive/facet-v2.1.3.md). In the preview,
+Core reports a budget in metadata but does not run layout (§2.1.1).
 
-The Token Box Model defines a **deterministic context allocation algorithm** for LLM execution.
+## Count bytes, not provider tokens
 
-Its purpose is to replace ad-hoc truncation, heuristic compression, and retry-based prompt handling with a **formal, reproducible layout model**.
+For string content, one FACET Unit is one UTF-8 byte after NFC and LF
+normalization. For example, both a precomposed `é` and `e` followed by
+U+0301 cost two units; CRLF costs one. Provider token estimates cannot
+change which messages fit. This budget does not predict a provider's
+token limit or the size of an entire JSON request.
 
-In FACET, context is not a side-effect of string concatenation — it is a **compiled artifact**.
+Each included message contributes one section. A false `when` removes the
+block before layout. A section with `shrink: 0` is critical regardless of
+role. This is the default for **all** roles unless overridden by
+`@context.defaults` or a message. Critical content cannot be compressed,
+truncated or dropped. Positive `shrink` makes a section flexible.
 
----
+## Work through a request
 
-## Problem Statement
-
-Modern LLM systems fail under context pressure because:
-
-* token limits are enforced late (after prompt assembly)
-* truncation is implicit and non-deterministic
-* critical instructions may be silently dropped
-* different runs drop different parts of context
-* provider tokenizers behave differently
-
-This leads to:
-
-* non-reproducible agent behavior
-* debugging instability
-* production-only failures
-
-The Token Box Model addresses this by making **context layout explicit, typed, and deterministic**.
-
----
-
-## Core Concept
-
-The context is treated as a **finite-capacity container** with a fixed budget measured in **FACET Units**.
-
-A FACET Unit is defined as the byte length of the UTF-8 encoding of the NFC+LF normalized string. This is a provider-independent unit — provider token counts are telemetry only and do not affect normative layout.
-
-Each logical block of prompt data is represented as a **Section** with explicit layout constraints.
-
-The compiler is responsible for fitting all sections into the available budget **without violating invariants**.
-
----
-
-## Section Definition
-
-Each Section has the following properties:
-
-| Field       | Type         | Description                                        |
-| ----------- | ------------ | -------------------------------------------------- |
-| `priority`  | int          | Removal order (lower = dropped earlier)            |
-| `base_size` | int          | Size in FACET Units after render                   |
-| `min`       | int          | Minimum guaranteed size in FACET Units             |
-| `grow`      | float        | Weight for expansion                               |
-| `shrink`    | float        | Weight for compression                             |
-| `strategy`  | LensPipeline | Compression strategy (Level-0 only in Pure Mode)   |
-
-### Critical Sections
-
-A Section is **Critical** if:
-
-```
-shrink == 0
+```facet
+@context
+  budget: 4
+@system
+  content: "OK"
+@user
+  content: "Aé"
+  min: 1
+  shrink: 1
 ```
 
-Critical sections:
+The fixed load is two units. The user message costs three. With four
+units available, the user has room for two bytes. The longest valid
+prefix within that allowance is `A`, not the first two bytes of `Aé`.
 
-* MUST NOT be compressed
-* MUST NOT be truncated
-* MUST NOT be dropped
+| Budget | Result in Hypervisor |
+| ---: | --- |
+| 5 | Keep `OK` and `Aé` unchanged. |
+| 4 | Keep `OK` and `A`. One unit is unused. |
+| 2 | Keep only `OK`. The flexible section cannot retain its one-unit minimum. |
+| 1 | Reject with `F901`: even `OK` does not fit. |
 
-If all critical sections do not fit, execution **MUST fail**.
+## Packing order
 
----
+1. Compute the fixed load. If it exceeds the budget, stop with `F901`.
+2. If everything fits, keep every section, including empty strings.
+   §11.3 does not prescribe expanding content to consume spare space.
+3. Visit flexible sections in ascending priority, then descending
+   `shrink`, then original section order. This is the order of
+   **reduction**, not a new order for messages.
+4. While over budget, apply the section's optional strategy first and
+   remeasure. In Pure mode strategies are restricted to Level 0 (§9.8).
+   If still necessary, shorten from the end without splitting UTF-8 or
+   keeping less than the minimum. A minimum constrains retained content,
+   not whether the section can be dropped.
+5. In the preview the effective minimum is the smaller of the declared
+   minimum and the section size. Drop a flexible section at its floor
+   if still over budget. Stop when the request fits. Surviving messages
+   keep canonical role order and relative order within a role (§18.1.2).
 
-## Deterministic Algorithm
+## An unrepresentable minimum
 
-Let:
+A byte offset need not be a character boundary. With one byte remaining,
+a flexible `é` and `min: 1`, neither the whole character nor the empty
+prefix is a valid retained result. If it is the only flexible section,
+dropping it is the only way to respect both the minimum and the budget.
+A retained empty string with `min: 0` is different from a dropped section.
 
-* `S` = all sections
-* `B` = token budget
-* `size[i]` = base_size of section `i`
-
-### Step 1 — Fixed Load
-
-```
-Critical = { i | shrink[i] == 0 }
-FixedLoad = sum(size[i] for i in Critical)
-```
-
-If:
-
-```
-FixedLoad > B
-```
-
-→ **FAIL** with `F901` (Critical overflow)
-
----
-
-### Step 2 — Free Space
-
-```
-FreeSpace = B - FixedLoad
-```
-
----
-
-### Step 3 — Expansion (Optional)
-
-```
-Expandable = { i | grow[i] > 0 }
-```
-
-FreeSpace MAY be distributed proportionally:
-
-```
-extra[i] = FreeSpace * (grow[i] / sum(grow))
-```
-
----
-
-### Step 4 — Compression
-
-If total size exceeds budget:
-
-```
-Deficit = total_size - B
-Flexible = { i | shrink[i] > 0 }
-Sort Flexible by:
-  1. priority ASC
-  2. shrink DESC
-  3. original section order ASC (stable tie-break)
-```
-
-For each section:
-
-1. Apply compression strategy
-2. Recompute size
-3. Truncate to `min` if needed
-4. Drop section if still oversized
-
-Stop when `Deficit <= 0`.
-
----
-
-## Determinism Guarantees
-
-Given:
-
-* identical sections
-* identical priorities
-* identical token budget
-
-The resulting context layout is:
-
-* byte-for-byte identical
-* order-stable
-* provider-independent
-
-This makes context **cacheable, diffable, and replayable**.
-
----
-
-## Why This Matters
-
-Without a formal layout model:
-
-* retries hide bugs
-* prompt behavior drifts
-* context loss is invisible
-
-With the Token Box Model:
-
-* failures are explicit
-* critical instructions are protected
-* behavior is reproducible
-
-This turns context handling from a heuristic into an **engineering discipline**.
-
----
-
-## Relationship to FACET Execution
-
-The Token Box Model is executed in:
-
-**Phase 4 — Layout**
-
-Inputs:
-
-* computed variable values
-* rendered sections
-* token budget
-
-Output:
-
-* finalized ordered context
-
-Any violation aborts execution before provider interaction.
-
----
-
-## Design Principle
-
-> Context is not text.
-> Context is a resource.
-
-The Token Box Model makes that resource explicit, bounded, and deterministic.
-
----
-
-## Status
-
-This document defines the **normative Token Box Model** for FACET v2.1.3 and later.
-
-All compliant implementations MUST follow this algorithm when performing context layout.
+The preview does not explicitly specify a second-pass tie-break when
+several sections have such gaps. Do not infer a portable choice among
+multiple fitting subsets from a single compiler's output. The examples
+above concern strings, not a byte representation for multimodal assets.
