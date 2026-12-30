@@ -61,6 +61,34 @@ prefix within that allowance is `A`, not the first two bytes of `Aé`.
    if still over budget. Stop when the request fits. Surviving messages
    keep canonical role order and relative order within a role (§18.1.2).
 
+## When a strategy runs
+
+For a flexible section containing `"  OK  "`, compare two budgets:
+
+```facet
+@context
+  budget: 2
+@user
+  content: "  OK  "
+  shrink: 1
+  strategy: "" |> trim()
+```
+
+With two units, the strategy receives the section's content (§11.3).
+Trimming leaves `OK`, which fits without truncation. With six units
+the whole section fits already: the result is the original string, spaces
+included. Do not rely on a strategy to remove sensitive data.
+
+§9.8 requires more than Level 0 in Pure mode. On valid NFC+LF strings
+the transformation must be deterministic, total and idempotent, independent
+of locale, time, environment variables, files and network. For example,
+trimming twice yields the same text as trimming once. By contrast, removing
+every non-overlapping `ab` once from `aabb` yields `ab`; a second pass
+would change it again. Check the **whole pipeline**, not just each step:
+trimming and then deleting `X` from `X OK` exposes a leading space that
+the second pass removes. A host's supported subset is not an additional
+language rule.
+
 ## An unrepresentable minimum
 
 A byte offset need not be a character boundary. With one byte remaining,
