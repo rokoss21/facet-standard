@@ -71,3 +71,25 @@ for `x.other.counted` can satisfy a lookup for `x.test.counted`.
 
 Run `python3 rfcs/0006-lens-inputs/check_vectors.py` to reproduce the
 materialized input digests independently. No external services are used.
+
+## Media cache example (fct host convention, not a new wire requirement)
+
+Appendix C already requires the semantic digest and declared constraints.
+F.3 explicitly permits a distinct event input hash. The offline fixtures use
+the original evaluated arguments for F.3. For the cache only, retain those
+values (including the full asset) and include a map at
+`named_args["x.fct.media/1"]` when a media declaration applies. This key is
+not a legal argument identifier. Never supply it to a handler, gas function
+or guard event. There is no extra field on a canonical message or asset.
+
+The map keys are JSON Pointers into the call, e.g. `/named_args/picture`,
+`/args/0/files/1` or `/input`. Each points to a list of distinct typed
+declarations in canonical byte order. Include the kind and only declared
+constraints, not source text, names of variables or unrelated declarations.
+For example: `[{"kind":"image","format":"jpeg","max_dim":128}]`.
+The WAV example uses `max_duration` in seconds. Digest and host profile
+changes affect both hashes. Changing only a limit from 128 to 256 leaves
+the evaluated arguments identical but must miss the previous cache. Do not
+retry with a pre-fix key or rewrite existing evidence. The host supplies
+semantic digests and versions its asset processing under §12.5; these
+fixtures do not decode images or audio or certify a codec.
