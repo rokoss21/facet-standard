@@ -1,6 +1,6 @@
 # RFC 0016: Portable Core messages and inline literals
 
-Incorporated in [FACET 2.2.0-alpha.10](../../SPECIFICATION.md), sections
+Incorporated in [FACET 2.2.0-alpha.10](../../archive/facet-v2.2.0-alpha.10.md), sections
 2.1.1 and 5.3 and informative Appendix B. Review only.
 
 Core already has a merged literal map. A single lookup and a finite path

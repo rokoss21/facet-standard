@@ -1,0 +1,18 @@
+[
+  {
+    "edition": "2.2.0-alpha.11",
+    "decision": "allow",
+    "document_hash": "sha256:7ca9dc5b6f06da64ce3a8360e3f80b70862f372f37e53b211e954e65fbb91540",
+    "message": "{\"binding_hash\":\"sha256:7a0361d0987ab118b689b792ace525765c247ecf01e5c7f4a3fa2c66d441e1fe\",\"decision\":\"allow\",\"domain\":\"facet.human-approval/1\",\"expires_at\":100,\"key_id\":\"reviewer-1\",\"nonce\":\"abababababababababababababababab\",\"policy_version\":\"1\",\"proposal_hash\":\"sha256:c16089db65e1e5a19c9e14e5492b9689afc7446075f5ec2063cf3bf786bfbf13\"}",
+    "public_key": "1e2a137c7fe2279f9d7f0644030a0e9c0b45f781dce71ae4519c0f4384031654",
+    "signature": "668faaa0492b630444db87ea5b8c901da59c9cc9171673873ab1e44c2028794e7ce0a6e76cdc2bd0a2dbcba1fb3e8791538155a401619a179561314812c42203"
+  },
+  {
+    "edition": "2.2.0-alpha.11",
+    "decision": "deny",
+    "document_hash": "sha256:7ca9dc5b6f06da64ce3a8360e3f80b70862f372f37e53b211e954e65fbb91540",
+    "message": "{\"binding_hash\":\"sha256:7a0361d0987ab118b689b792ace525765c247ecf01e5c7f4a3fa2c66d441e1fe\",\"decision\":\"deny\",\"domain\":\"facet.human-approval/1\",\"expires_at\":100,\"key_id\":\"reviewer-1\",\"nonce\":\"abababababababababababababababab\",\"policy_version\":\"1\",\"proposal_hash\":\"sha256:c16089db65e1e5a19c9e14e5492b9689afc7446075f5ec2063cf3bf786bfbf13\"}",
+    "public_key": "1e2a137c7fe2279f9d7f0644030a0e9c0b45f781dce71ae4519c0f4384031654",
+    "signature": "a20086080ebddea13f9d085f161ca55d5c982a15968e1ca63fc2728b0c211710b532041d561ee5fffe97b3f7470155bbecc02abf1e1fc1b16852debb00841705"
+  }
+]

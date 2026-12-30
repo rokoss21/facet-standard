@@ -5,7 +5,7 @@ from pathlib import Path
 
 def check():
     root = Path(__file__).resolve().parent
-    spec = (root.parents[1] / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (root.parents[1] / "archive/facet-v2.2.0-alpha.10.md").read_text(encoding="utf-8")
     suite = json.loads((root / "vectors.json").read_text(encoding="utf-8"))
     assert f'**Version:** {suite["edition"]}' in spec
     assert "Core literal lookup" in spec and "INLINE-SEP" in spec
