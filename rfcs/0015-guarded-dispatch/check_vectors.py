@@ -12,7 +12,7 @@ def check():
     digest = api["digest"]
     v = json.loads((old / "vectors.json").read_text(encoding="utf-8"))
     v.update(json.loads((base / "vectors.json").read_text(encoding="utf-8")))
-    spec = (base.parents[1] / "SPECIFICATION.md").read_text(encoding="utf-8")
+    spec = (base.parents[1] / "archive/facet-v2.2.0-alpha.9.md").read_text(encoding="utf-8")
     assert f'**Version:** {v["edition"]}' in spec and "### 13.13 " in spec
     assert v["edition"] in v["source"]
     v["contract"]["facet_version"] = v["edition"]

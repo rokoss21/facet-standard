@@ -12,7 +12,8 @@ A technical standard + reference compiler that treats AI behavior like **compile
 
 | Version | Status | Document |
 |---------|--------|----------|
-| **v2.2.0-alpha.9** | Development specification, explicit opt-in | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| **v2.2.0-alpha.10** | Development specification, explicit opt-in | [`SPECIFICATION.md`](./SPECIFICATION.md) |
+| v2.2.0-alpha.9 | Previous preview | [Archived edition](./archive/facet-v2.2.0-alpha.9.md) |
 | v2.2.0-alpha.8 | Previous preview | [Archived edition](./archive/facet-v2.2.0-alpha.8.md) |
 | v2.2.0-alpha.7 | Previous preview | [Archived edition](./archive/facet-v2.2.0-alpha.7.md) |
 | v2.2.0-alpha.6 | Previous preview | [Archived edition](./archive/facet-v2.2.0-alpha.6.md) |
@@ -26,8 +27,8 @@ A technical standard + reference compiler that treats AI behavior like **compile
 | v2.0 CR-1 | Candidate Recommendation | [`archive/facet-v2.0-cr1.md`](./archive/facet-v2.0-cr1.md) |
 | v1.1 draft r3 | Archive | [`archive/facet-v1.1-draft-r3.md`](./archive/facet-v1.1-draft-r3.md) |
 
-**2.2 preview:** Set `facet_version: "2.2.0-alpha.9"` in the entry document's
-`@meta` for [constrained interfaces](./rfcs/0007-interface-constraints/README.md), [typed outcomes and safe diagnostics](./rfcs/0008-tool-outcomes/README.md), [logical operation identity](./rfcs/0009-operation-identity/README.md), the opt-in [durable lifecycle](./rfcs/0010-operation-ledger/README.md), [retry safety](./rfcs/0011-retry-safety/README.md), [offline replay](./rfcs/0012-offline-replay/README.md), [run checkpoints](./rfcs/0013-run-checkpoints/README.md), [redacted summaries](./rfcs/0014-private-evidence/README.md) and [trusted dispatch](./rfcs/0015-guarded-dispatch/README.md).
+**2.2 preview:** Set `facet_version: "2.2.0-alpha.10"` in the entry document's
+`@meta` for [portable Core messages, budgets and multiline literals](./rfcs/0016-portable-core/README.md), [constrained interfaces](./rfcs/0007-interface-constraints/README.md), [typed outcomes and safe diagnostics](./rfcs/0008-tool-outcomes/README.md), [logical operation identity](./rfcs/0009-operation-identity/README.md), the opt-in [durable lifecycle](./rfcs/0010-operation-ledger/README.md), [retry safety](./rfcs/0011-retry-safety/README.md), [offline replay](./rfcs/0012-offline-replay/README.md), [run checkpoints](./rfcs/0013-run-checkpoints/README.md), [redacted summaries](./rfcs/0014-private-evidence/README.md) and [trusted dispatch](./rfcs/0015-guarded-dispatch/README.md).
 The preview changes language and hash inputs, not policy semantics. It is not a stable release.
 
 **Background, not part of v2.1.3:** [RFC 0002: Typed operations and results](./rfcs/0002-typed-operations/README.md)

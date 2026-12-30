@@ -1,0 +1,137 @@
+{
+  "edition": "2.2.0-alpha.10",
+  "cases": [
+    {
+      "id": "literal",
+      "source": "@vars\n  prompt: \"hello\"\n@user\n  content: $prompt\n",
+      "budget": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "hello"
+        }
+      ]
+    },
+    {
+      "id": "quoted",
+      "source": "@user\n  content: \"$prompt\"\n",
+      "budget": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "$prompt"
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "source": "@vars\n  cfg: {text: \"ok\", show: true}\n@user(when=$cfg.show)\n  content: $cfg.text\n",
+      "budget": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "ok"
+        }
+      ]
+    },
+    {
+      "id": "gated",
+      "source": "@vars\n  flag: false\n@user\n  when: $flag\n  content: \"hidden\"\n",
+      "budget": 4096,
+      "messages": []
+    },
+    {
+      "id": "missing",
+      "source": "@user\n  content: $missing\n",
+      "error": "F401"
+    },
+    {
+      "id": "missing-field",
+      "source": "@vars\n  cfg: {ok: true}\n@user\n  content: $cfg.text\n",
+      "error": "F405"
+    },
+    {
+      "id": "non-text",
+      "source": "@vars\n  n: 4\n@user\n  content: $n\n",
+      "error": "F451"
+    },
+    {
+      "id": "non-bool",
+      "source": "@vars\n  s: \"yes\"\n@user(when=$s)\n  content: \"hidden\"\n",
+      "error": "F451"
+    },
+    {
+      "id": "dynamic",
+      "source": "@vars\n  q: @input(type=\"string\")\n@user\n  content: $q\n",
+      "error": "F801"
+    },
+    {
+      "id": "computed",
+      "source": "@vars\n  q: \"text\" |> trim()\n@user\n  content: $q\n",
+      "error": "F801"
+    },
+    {
+      "id": "message-pipeline",
+      "source": "@user\n  content: \"text\" |> uppercase()\n",
+      "error": "F801"
+    },
+    {
+      "id": "over-budget",
+      "source": "@context\n  budget: 1\n@user\n  content: \"long\"\n",
+      "budget": 1,
+      "messages": [
+        {
+          "role": "user",
+          "content": "long"
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "source": "@vars\n  cfg: {\n    flags: [true,\n      # a whole line with ]\n      false\n    ]\n    item: {text: \"ok\"}\n  }\n@user\n  content: $cfg.item.text\n",
+      "budget": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "ok"
+        }
+      ]
+    },
+    {
+      "id": "brackets-in-text",
+      "source": "@vars\n  cfg: {\n    text: \"[#]\"\n  }\n@user\n  content: $cfg.text\n",
+      "budget": 4096,
+      "messages": [
+        {
+          "role": "user",
+          "content": "[#]"
+        }
+      ]
+    },
+    {
+      "id": "trailing-list",
+      "source": "@vars\n  bad: [1,\n  ]\n",
+      "error": "F003"
+    },
+    {
+      "id": "trailing-map",
+      "source": "@vars\n  bad: { key: 1,\n  }\n",
+      "error": "F003"
+    },
+    {
+      "id": "mismatched",
+      "source": "@vars\n  bad: [{a: 1]\n",
+      "error": "F003"
+    },
+    {
+      "id": "missing-separator",
+      "source": "@vars\n  bad: [\"a\" \"b\"]\n",
+      "error": "F003"
+    },
+    {
+      "id": "indent",
+      "source": "@vars\n  bad: [\n   1\n  ]\n",
+      "error": "F001"
+    }
+  ]
+}

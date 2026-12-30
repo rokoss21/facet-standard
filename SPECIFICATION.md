@@ -1,8 +1,8 @@
-### FACET v2.2.0-alpha.9 — Language Specification
+### FACET v2.2.0-alpha.10 — Language Specification
 
 **Status:** Alpha (normative for this preview, not a production recommendation)
 
-**Version:** 2.2.0-alpha.9
+**Version:** 2.2.0-alpha.10
 
 **Date:** 2026-12-30
 
@@ -70,7 +70,7 @@ FACET does not standardize model inference behavior, provider request/response p
 
 This document uses RFC 2119 keywords (**MUST**, **MUST NOT**, **SHOULD**, **MAY**).
 
-An implementation is **FACET v2.2.0-alpha.9 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
+An implementation is **FACET v2.2.0-alpha.10 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
 
 ### 2.1 Profiles
 
@@ -90,6 +90,10 @@ Core restrictions:
 - `@policy` is permitted, but Core MUST treat enforcement points that require execution (`tool_call`, `lens_call`) as **not applicable**; Core MUST still type-check `@policy` and MUST render `metadata.policy_hash` (§18.1)
 
 Core MUST reject any syntactically valid construct disallowed by Core using `F801` (not `F003`).
+
+**Core literal lookup.** Core MUST resolve a message's unquoted `content` or `when` reference (including a `when` attribute) directly against the merged literal `@vars` map using §14.8, without running Phase 3. A missing root is `F401`, a missing field is `F405`, and numeric indexing is `F452`. Quoted strings are data, never references. A gate requires a boolean and text content requires a string (`F451`); a false gate omits the message. Lens pipelines and input evaluation are not available in Core (`F801` for otherwise valid Hypervisor constructs).
+
+**Core budget.** Core MUST report the effective §12.2 budget as `metadata.budget_units` without applying Phase 4. In Core it is informational: exceeding it alone does not truncate, drop or reject a message. Hypervisor still enforces §11.
 
 #### 2.1.2 Hypervisor Profile (Full)
 
@@ -121,7 +125,7 @@ Error codes:
 
 ### 2.3 Edition selection (Normative)
 
-The entry document MUST select this edition with exactly one `facet_version: "2.2.0-alpha.9"` in `@meta`. An absent selector or `"2.1.3"` selects the frozen 2.1.3 edition, not this preview. The explicit `"2.2.0-alpha.1"`, `"2.2.0-alpha.2"`, `"2.2.0-alpha.3"`, `"2.2.0-alpha.4"`, `"2.2.0-alpha.5"`, `"2.2.0-alpha.6"`, `"2.2.0-alpha.7"` and `"2.2.0-alpha.8"` selectors retain their respective archived editions. A duplicate selector, non-string value or unsupported version MUST raise `F452`. The application metadata key `version` is not a selector.
+The entry document MUST select this edition with exactly one `facet_version: "2.2.0-alpha.10"` in `@meta`. An absent selector or `"2.1.3"` selects the frozen 2.1.3 edition, not this preview. The explicit `"2.2.0-alpha.1"`, `"2.2.0-alpha.2"`, `"2.2.0-alpha.3"`, `"2.2.0-alpha.4"`, `"2.2.0-alpha.5"`, `"2.2.0-alpha.6"`, `"2.2.0-alpha.7"`, `"2.2.0-alpha.8"` and `"2.2.0-alpha.9"` selectors retain their respective archived editions. A duplicate selector, non-string value or unsupported version MUST raise `F452`. The application metadata key `version` is not a selector.
 
 Imported modules MUST inherit the entry edition and MUST NOT declare a selector, even an identical one (`F452`). Check before singleton merging. A valid constrained signature (§13.4) in the 2.1.3 compatibility path MUST be rejected (`F452`); Core rejects interfaces per §2.1.1.
 
@@ -231,6 +235,8 @@ cfg: { retries: 3, mode: "safe" }
 ```
 
 Trailing commas are not permitted; violations MUST raise `F003`.
+
+Inside inline lists and maps, implementations MUST accept a comma with optional surrounding whitespace or a physical LF as the separator between adjacent items or entries. Spaces alone are not a separator. Blank lines and whole comment lines are permitted between items and just inside delimiters. A newline before a closing delimiter is whitespace, not a trailing comma. Continuation indentation uses multiples of two spaces (`F001`); comments do not change nesting. These rules apply recursively. Quoted delimiters and `#` inside strings are data. Missing separators, mismatched delimiters and unclosed literals are `F003`. Source normalization and hashing are unchanged.
 
 ### 5.4 Variable references
 
@@ -800,7 +806,7 @@ Unknown interface reference MUST raise `F452`.
 
 ```facet
 @meta
-  facet_version: "2.2.0-alpha.9"
+  facet_version: "2.2.0-alpha.10"
 @interface Stock
   fn reserve(sku: string<pattern="^[A-Z]{2}[0-9]+$">, units: int<min=1, max=8>, lane: string<enum=["normal", "rush"]> | null) -> int<min=0> (effect="write")
 ```
@@ -874,7 +880,7 @@ Workers sharing a scope MUST serialize the predecessor check, claim and aggregat
 
 The optional Hypervisor exec attempt profile MUST emit a separate closed JCS object `{version:"facet.evidence/3", metadata, guard, provenance}` per correlated call. It does not change Appendix F or upgrade older records. Use H from §13.7. Metadata contains exactly:
 
-- `facet_version` ("2.2.0-alpha.9"), `policy_version` ("1"), `profile` ("hypervisor"), `mode` ("exec"), `host_profile_id`, `provider_id`, `provider_version`, `run_id`, `turn`, `call_id`. IDs and provider version are nonblank strings. Turn is an integer from 1 through 9007199254740991. The triple (run_id, turn, call_id) identifies one attempt in the store. Use fresh correlation for retries.
+- `facet_version` ("2.2.0-alpha.10"), `policy_version` ("1"), `profile` ("hypervisor"), `mode` ("exec"), `host_profile_id`, `provider_id`, `provider_version`, `run_id`, `turn`, `call_id`. IDs and provider version are nonblank strings. Turn is an integer from 1 through 9007199254740991. The triple (run_id, turn, call_id) identifies one attempt in the store. Use fresh correlation for retries.
 - `document_hash` and nullable `policy_hash` (§18), `canonical_request_hash`, `provider_request_hash`, `provider_response_hash` (H of the respective JSON values), `snapshot_hash` (H of the host-verified state snapshot), `scope_hash`, `intent_hash`, `operation_id`, `schema_hash` and `proposal_hash` (§13.7). Proposal hash is null only for pre-guard rejection. All digests use lowercase sha256: form. Do not embed raw requests, responses, arguments, results, secrets or credentials. Use opaque identifiers; hashes alone are not confidentiality protection.
 
 An emitter MUST bind the actual typed call, committed guard and ordered lifecycle before reporting an outcome. For invalid arguments to a known contract, guard is null and the sole event is `rejected` with validation "invalid". Otherwise guard is one local §F.3 tool_call decision with seq 1, declared effect, and required error_code (null for allow; F454 or F455 for denial). Sequence numbers in the separate Appendix F log are unchanged. A recorder failure is not evidence of a committed decision.
@@ -1020,7 +1026,7 @@ For `$x.a.b`:
 
 - `$x` must exist or `F401`
 - each path segment on a map/struct must exist or `F405`
-- list indexing is not standardized in v2.2.0-alpha.9; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
+- list indexing is not standardized in v2.2.0-alpha.10; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
 
 ---
 
@@ -1398,13 +1404,13 @@ Additionally, Hypervisor MUST apply runtime guard enforcement per §16.6. Any at
 Phase 5 MUST produce a provider-agnostic Canonical JSON object with:
 
 - `metadata`:
-  - `facet_version`: `"2.2.0-alpha.9"`
+  - `facet_version`: `"2.2.0-alpha.10"`
   - `profile`: `"core"` or `"hypervisor"`
   - `mode`: `"pure"` or `"exec"`
   - `host_profile_id`: string
   - `document_hash`: string
   - `policy_hash`: string | null
-  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.2.0-alpha.9. MUST be incremented by the FACET standard if policy semantics change in a future version.
+  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.2.0-alpha.10. MUST be incremented by the FACET standard if policy semantics change in a future version.
   - `budget_units`: int (effective budget)
   - `target_provider_id`: string
 - `tools`: list of canonical tool schemas derived from interfaces
@@ -1511,6 +1517,10 @@ If an Execution Artifact is produced during `run` or `test`, it SHOULD be emitte
 ---
 
 ## 21. Change History
+
+### v2.2.0-alpha.10 (2026-12-30)
+
+- RFC 0016: define Core literal lookups and informational budgets; specify multiline inline collections and their separators. Earlier editions and policy version 1 are unchanged.
 
 ### v2.2.0-alpha.9 (2026-12-30)
 
@@ -1639,7 +1649,7 @@ Note: This ABNF covers the generic YAML-lite expression syntax used in most face
 
 ```abnf
 FACET-DOC   = *(WSLINE / TOP)
-WSLINE      = *(SP / COMMENT) NL
+WSLINE      = *SP (COMMENT / NL)
 COMMENT     = "#" *(%x20-10FFFF) NL
 
 TOP         = IMPORT / FACET
@@ -1669,8 +1679,12 @@ ARG         = [IDENT "="] VALUE
 
 VARREF      = "$" IDENT *("." IDENT)
 
-INLINE-LIST = "[" *SP [VALUE *(*SP "," *SP VALUE)] *SP "]"
-INLINE-MAP  = "{" *SP [KEY ":" *SP VALUE *(*SP "," *SP KEY ":" *SP VALUE)] *SP "}"
+INLINE-LIST = "[" INLINE-WS [VALUE *(INLINE-SEP VALUE)] INLINE-WS "]"
+INLINE-MAP  = "{" INLINE-WS [PAIR *(INLINE-SEP PAIR)] INLINE-WS "}"
+PAIR        = KEY *SP ":" *SP VALUE
+INLINE-SEP  = (INLINE-WS "," INLINE-WS) / INLINE-LF
+INLINE-WS   = *SP / INLINE-LF
+INLINE-LF   = *SP NL *WSLINE *IND
 
 STRING      = DQUOTE *CHAR DQUOTE
 CHAR        = ESC / %x20-21 / %x23-5B / %x5D-10FFFF
@@ -1700,7 +1714,7 @@ For Level‑1 lenses:
   args: canonical_args,
   named_args: canonical_named_args,
   host_profile_id,
-  facet_version: "2.2.0-alpha.9"
+  facet_version: "2.2.0-alpha.10"
 }))`
 
 Where:
@@ -1819,7 +1833,7 @@ The Execution Artifact is distinct from Canonical JSON:
 An Execution Artifact MUST be a JSON object with:
 
 - `metadata` (object):
-  - `facet_version`: `"2.2.0-alpha.9"`
+  - `facet_version`: `"2.2.0-alpha.10"`
   - `host_profile_id`: string
   - `document_hash`: string (same as `canonical.metadata.document_hash`)
   - `policy_hash`: string | null (same as `canonical.metadata.policy_hash`)
@@ -1845,14 +1859,14 @@ A `GuardDecision` MUST be a JSON object with:
 Where `InputObject` MUST be:
 
 - For `tool_call`:
-  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.2.0-alpha.9" }`
+  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.2.0-alpha.10" }`
 - For `lens_call`:
-  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.2.0-alpha.9" }`
+  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.2.0-alpha.10" }`
   - Note: this aligns with Appendix C’s cache key contract but is distinct (event input hash does not need to equal cache key).
 - For `tool_expose`:
-  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.2.0-alpha.9" }`
+  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.2.0-alpha.10" }`
 - For `message_emit`:
-  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.2.0-alpha.9" }`
+  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.2.0-alpha.10" }`
 
 Canonical values MUST follow RFC 8785 (JCS).
 
@@ -1869,7 +1883,7 @@ Canonical values MUST follow RFC 8785 (JCS).
 
 The chain MUST be computed as:
 
-- `H0 = sha256( JCS({ facet_version: "2.2.0-alpha.9", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
+- `H0 = sha256( JCS({ facet_version: "2.2.0-alpha.10", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
 
   Where `profile` is `"core"` or `"hypervisor"` and `mode` is `"pure"` or `"exec"`, matching `canonical.metadata.profile` and `canonical.metadata.mode`; `policy_version` matches `canonical.metadata.policy_version`. Including all execution configuration fields in the seed prevents hash-chain collisions across configurations and policy semantic versions.
 - For each event `Ei` with `seq=i`:

@@ -1,6 +1,6 @@
 # RFC 0015: Trusted dispatch and minor-unit reservations
 
-Incorporated in [FACET 2.2.0-alpha.9](../../SPECIFICATION.md) §13.13.
+Incorporated in [FACET 2.2.0-alpha.9](../../archive/facet-v2.2.0-alpha.9.md) §13.13.
 This incorporates the restrictive check from [RFC 0003](../0003-trusted-guard/README.md)
 with the §13.7 operation key and the §13.8 ledger. No implicit upgrade:
 select alpha.9, configure the profile in the host and rebind the contract,
