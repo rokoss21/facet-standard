@@ -1,8 +1,8 @@
-### FACET v2.2.0-alpha.6 — Language Specification
+### FACET v2.2.0-alpha.7 — Language Specification
 
 **Status:** Alpha (normative for this preview, not a production recommendation)
 
-**Version:** 2.2.0-alpha.6
+**Version:** 2.2.0-alpha.7
 
 **Date:** 2026-12-30
 
@@ -70,7 +70,7 @@ FACET does not standardize model inference behavior, provider request/response p
 
 This document uses RFC 2119 keywords (**MUST**, **MUST NOT**, **SHOULD**, **MAY**).
 
-An implementation is **FACET v2.2.0-alpha.6 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
+An implementation is **FACET v2.2.0-alpha.7 compliant** if and only if it satisfies all normative requirements in this specification for its declared profile(s) and mode(s).
 
 ### 2.1 Profiles
 
@@ -121,7 +121,7 @@ Error codes:
 
 ### 2.3 Edition selection (Normative)
 
-The entry document MUST select this edition with exactly one `facet_version: "2.2.0-alpha.6"` in `@meta`. An absent selector or `"2.1.3"` selects the frozen 2.1.3 edition, not this preview. The explicit `"2.2.0-alpha.1"`, `"2.2.0-alpha.2"`, `"2.2.0-alpha.3"`, `"2.2.0-alpha.4"` and `"2.2.0-alpha.5"` selectors retain their respective archived editions. A duplicate selector, non-string value or unsupported version MUST raise `F452`. The application metadata key `version` is not a selector.
+The entry document MUST select this edition with exactly one `facet_version: "2.2.0-alpha.7"` in `@meta`. An absent selector or `"2.1.3"` selects the frozen 2.1.3 edition, not this preview. The explicit `"2.2.0-alpha.1"`, `"2.2.0-alpha.2"`, `"2.2.0-alpha.3"`, `"2.2.0-alpha.4"`, `"2.2.0-alpha.5"` and `"2.2.0-alpha.6"` selectors retain their respective archived editions. A duplicate selector, non-string value or unsupported version MUST raise `F452`. The application metadata key `version` is not a selector.
 
 Imported modules MUST inherit the entry edition and MUST NOT declare a selector, even an identical one (`F452`). Check before singleton merging. A valid constrained signature (§13.4) in the 2.1.3 compatibility path MUST be rejected (`F452`); Core rejects interfaces per §2.1.1.
 
@@ -800,7 +800,7 @@ Unknown interface reference MUST raise `F452`.
 
 ```facet
 @meta
-  facet_version: "2.2.0-alpha.6"
+  facet_version: "2.2.0-alpha.7"
 @interface Stock
   fn reserve(sku: string<pattern="^[A-Z]{2}[0-9]+$">, units: int<min=1, max=8>, lane: string<enum=["normal", "rush"]> | null) -> int<min=0> (effect="write")
 ```
@@ -874,7 +874,7 @@ Workers sharing a scope MUST serialize the predecessor check, claim and aggregat
 
 The optional Hypervisor exec attempt profile MUST emit a separate closed JCS object `{version:"facet.evidence/3", metadata, guard, provenance}` per correlated call. It does not change Appendix F or upgrade older records. Use H from §13.7. Metadata contains exactly:
 
-- `facet_version` ("2.2.0-alpha.6"), `policy_version` ("1"), `profile` ("hypervisor"), `mode` ("exec"), `host_profile_id`, `provider_id`, `provider_version`, `run_id`, `turn`, `call_id`. IDs and provider version are nonblank strings. Turn is an integer from 1 through 9007199254740991. The triple (run_id, turn, call_id) identifies one attempt in the store. Use fresh correlation for retries.
+- `facet_version` ("2.2.0-alpha.7"), `policy_version` ("1"), `profile` ("hypervisor"), `mode` ("exec"), `host_profile_id`, `provider_id`, `provider_version`, `run_id`, `turn`, `call_id`. IDs and provider version are nonblank strings. Turn is an integer from 1 through 9007199254740991. The triple (run_id, turn, call_id) identifies one attempt in the store. Use fresh correlation for retries.
 - `document_hash` and nullable `policy_hash` (§18), `canonical_request_hash`, `provider_request_hash`, `provider_response_hash` (H of the respective JSON values), `snapshot_hash` (H of the host-verified state snapshot), `scope_hash`, `intent_hash`, `operation_id`, `schema_hash` and `proposal_hash` (§13.7). Proposal hash is null only for pre-guard rejection. All digests use lowercase sha256: form. Do not embed raw requests, responses, arguments, results, secrets or credentials. Use opaque identifiers; hashes alone are not confidentiality protection.
 
 An emitter MUST bind the actual typed call, committed guard and ordered lifecycle before reporting an outcome. For invalid arguments to a known contract, guard is null and the sole event is `rejected` with validation "invalid". Otherwise guard is one local §F.3 tool_call decision with seq 1, declared effect, and required error_code (null for allow; F454 or F455 for denial). Sequence numbers in the separate Appendix F log are unchanged. A recorder failure is not evidence of a committed decision.
@@ -889,6 +889,23 @@ Use exactly the following transitions and fields. Each event includes one-based 
 The verifier MUST check the exact fields, operation identity, edition, guard agreement, transitions, sequence and chain, including incomplete prefixes. Use Appendix F.4 provenance shape, with H0 = H({domain:"facet.evidence/3",metadata,guard}) and Hi = H({prev:H(i-1),event:Ei}). Compare independently supplied anchors when available. Chain consistency alone authenticates neither the producer nor completeness.
 
 Offline replay MUST require a matching independently retained head and expected snapshot hash, verify the entire receipt and project only recorded decisions and outcomes. A succeeded event additionally requires a separate recorded JSON result matching result_hash. Reject an extra result in every other state. Never execute a handler, perform network I/O, access a live ledger, retry, settle, or infer a result from a reconciliation. Recovery is a distinct host action under §§13.8–13.9.
+
+### 13.11 Bounded storage and run checkpoints (Normative when used)
+
+For durable §13.8 execution the host MUST enforce a finite store limit on every writer, including after reopen. Document the units, default and temporary space outside the limit. On exhaustion or failed persistence do not evict a claim, replace the store, reset the budget or enter a handler without its committed prerequisites. After entry a failed outcome write leaves the caller uncertain. Keep the last durable state; use §13.8 recovery when storage is available.
+
+The optional Hypervisor exec run journal MUST start a fresh bounded append-only stream per compiled run, persist its initial guard prefix and commit each further guard decision before dispatch. No later dispatch is permitted after a journal failure. This diagnostic stream supplements Appendix F, not the per-attempt receipt or downstream ledger. It confers no execution authority.
+
+Encode each record as one JCS line `{record,head}` terminated by LF. Use H from §13.7, H0 = H({domain:"facet.run/1"}) and Hi = H({prev:H(i-1),event:record}). Fields are closed. Each record has contiguous one-based integer seq, string kind, and exactly the following additional fields:
+
+- `start`: metadata, the seven Appendix F.4 seed fields for this edition, first record only.
+- `guard`: event, an unchanged Appendix F.3 decision in contiguous guard order. Only tool_call guards follow the initial non-call prefix.
+- `return`: status, "validated_result" or "unknown", immediately after an allowed tool_call. It describes the observed handler return or error, not confirmation of an external effect. An allow without this record is not proof of entry.
+- `stop`: turns (nonnegative safe integer) and reason (one of completed, max_turns, provider_rejected, recording_exhausted, missing_handler, invalid_arguments, invalid_result, handler_failed, host_failure, policy_denied, guard_undecidable). Terminal once, only after all pending calls have return records. A denied tool_call ends with policy_denied for F454 or guard_undecidable for F455. An unknown return ends with invalid_result or handler_failed. Only completed denotes normal completion.
+
+After a structured terminal outcome the host MUST preserve the guard artifact and commit the corresponding stop, including for denials, limits and errors. If the artifact or checkpoint cannot be persisted, fail the run and preserve prior checkpoints. Do not manufacture a completed record after a failed write. No raw prompt, arguments, results or provider error bodies belong in this journal.
+
+Recovery MUST verify framing, schema, ordering, hashes and guard semantics before reporting the recorded prefix. Reject malformed complete records or data after stop. Ignore only a final unterminated fragment before stop and flag truncation. Without a committed stop report incomplete, never completed, even if the last return was valid. A missing complete start cannot yield an artifact. Reconstruct Appendix F from the recorded seed and guards only. The reader never dispatches, mutates a ledger or repairs the journal. A consistent prefix cannot prove authenticity or detect an omitted suffix without a trusted reference.
 
 ## 14. Variables (`@vars`), Types (`@var_types`), Inputs (`@input`)
 
@@ -966,7 +983,7 @@ For `$x.a.b`:
 
 - `$x` must exist or `F401`
 - each path segment on a map/struct must exist or `F405`
-- list indexing is not standardized in v2.2.0-alpha.6; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
+- list indexing is not standardized in v2.2.0-alpha.7; any numeric indexing MUST raise `F452` unless a namespaced host extension is enabled
 
 ---
 
@@ -1344,13 +1361,13 @@ Additionally, Hypervisor MUST apply runtime guard enforcement per §16.6. Any at
 Phase 5 MUST produce a provider-agnostic Canonical JSON object with:
 
 - `metadata`:
-  - `facet_version`: `"2.2.0-alpha.6"`
+  - `facet_version`: `"2.2.0-alpha.7"`
   - `profile`: `"core"` or `"hypervisor"`
   - `mode`: `"pure"` or `"exec"`
   - `host_profile_id`: string
   - `document_hash`: string
   - `policy_hash`: string | null
-  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.2.0-alpha.6. MUST be incremented by the FACET standard if policy semantics change in a future version.
+  - `policy_version`: string — version identifier for the `@policy` DSL and guard evaluation semantics in use, independent of `facet_version`. MUST be `"1"` for v2.2.0-alpha.7. MUST be incremented by the FACET standard if policy semantics change in a future version.
   - `budget_units`: int (effective budget)
   - `target_provider_id`: string
 - `tools`: list of canonical tool schemas derived from interfaces
@@ -1457,6 +1474,10 @@ If an Execution Artifact is produced during `run` or `test`, it SHOULD be emitte
 ---
 
 ## 21. Change History
+
+### v2.2.0-alpha.7 (2026-12-30)
+
+- Specify storage exhaustion behavior and optional crash-readable run checkpoints (§13.11). No change to Appendix F, policy semantics or the per-attempt receipt structure.
 
 ### v2.2.0-alpha.6 (2026-12-30)
 
@@ -1634,7 +1655,7 @@ For Level‑1 lenses:
   args: canonical_args,
   named_args: canonical_named_args,
   host_profile_id,
-  facet_version: "2.2.0-alpha.6"
+  facet_version: "2.2.0-alpha.7"
 }))`
 
 Where:
@@ -1726,7 +1747,7 @@ A Hypervisor implementation MUST implement:
 14. `@input`: directive-expression placement and semantics; `F453` validation failures (§14.3)  
 15. Canonical JSON: model, ordering rules for tools/messages, RFC 8785 canonicalization, resolved-source document hash, policy_hash; mandatory emission of `policy_version` in metadata; Hypervisor MUST apply `tool_expose` guard filtering before emitting `canonical.tools` (§18)
 
-16. Interfaces: edition selection (§2.3), constrained syntax, schema parity, typed dispatch, mandatory function effect, logical operation identity, durable lifecycle, retry safety and offline replay when used (§13, §16.5)
+16. Interfaces: edition selection (§2.3), constrained syntax, schema parity, typed dispatch, mandatory function effect, logical operation identity, durable lifecycle, retry safety, offline replay and bounded checkpoints when used (§13, §16.5)
 17. Policy: `@policy` parsing, merge rules for allow/deny, condition typing, deterministic evaluation; conjunctive filter semantics per rule; canonical identifier form for name matching; short-circuit evaluation of `all`/`any`; `policy_version` included in `policy_hash` computation; formal definition of side-effecting operations (§16.2–§16.4.3)
 18. Runtime Guard: enforcement points, guard timing (before any associated computation), precise enumeration of guarded operations, fail-closed semantics, policy decision algorithm, `F454` (deterministic deny) vs `F455` (undecidable) distinction; `effect_class == null` treated as side-effecting (§16.6)
 19. Provenance: Execution Artifact emission with guard decisions and hash-chain; `profile`, `mode`, and `policy_version` included in H0 seed; `policy_version` in Execution Artifact metadata (Appendix F)
@@ -1753,7 +1774,7 @@ The Execution Artifact is distinct from Canonical JSON:
 An Execution Artifact MUST be a JSON object with:
 
 - `metadata` (object):
-  - `facet_version`: `"2.2.0-alpha.6"`
+  - `facet_version`: `"2.2.0-alpha.7"`
   - `host_profile_id`: string
   - `document_hash`: string (same as `canonical.metadata.document_hash`)
   - `policy_hash`: string | null (same as `canonical.metadata.policy_hash`)
@@ -1779,14 +1800,14 @@ A `GuardDecision` MUST be a JSON object with:
 Where `InputObject` MUST be:
 
 - For `tool_call`:
-  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.2.0-alpha.6" }`
+  - `{ interface: <InterfaceName>, fn: <fn_name>, args: <canonical_args_object>, host_profile_id, facet_version: "2.2.0-alpha.7" }`
 - For `lens_call`:
-  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.2.0-alpha.6" }`
+  - `{ lens: { name, version }, input: <canonical_input_value>, args: <canonical_args>, named_args: <canonical_named_args>, host_profile_id, facet_version: "2.2.0-alpha.7" }`
   - Note: this aligns with Appendix C’s cache key contract but is distinct (event input hash does not need to equal cache key).
 - For `tool_expose`:
-  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.2.0-alpha.6" }`
+  - `{ interface: <InterfaceName>, host_profile_id, facet_version: "2.2.0-alpha.7" }`
 - For `message_emit`:
-  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.2.0-alpha.6" }`
+  - `{ message_id: <id>, role: <role>, host_profile_id, facet_version: "2.2.0-alpha.7" }`
 
 Canonical values MUST follow RFC 8785 (JCS).
 
@@ -1803,7 +1824,7 @@ Canonical values MUST follow RFC 8785 (JCS).
 
 The chain MUST be computed as:
 
-- `H0 = sha256( JCS({ facet_version: "2.2.0-alpha.6", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
+- `H0 = sha256( JCS({ facet_version: "2.2.0-alpha.7", host_profile_id, document_hash, policy_hash, policy_version, profile, mode }) )`
 
   Where `profile` is `"core"` or `"hypervisor"` and `mode` is `"pure"` or `"exec"`, matching `canonical.metadata.profile` and `canonical.metadata.mode`; `policy_version` matches `canonical.metadata.policy_version`. Including all execution configuration fields in the seed prevents hash-chain collisions across configurations and policy semantic versions.
 - For each event `Ei` with `seq=i`:

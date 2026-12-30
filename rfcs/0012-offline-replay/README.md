@@ -1,6 +1,6 @@
 # RFC 0012: Recorded attempt replay
 
-Incorporated in [FACET 2.2.0-alpha.6](../../SPECIFICATION.md) §13.10.
+Incorporated in [FACET 2.2.0-alpha.6](../../archive/facet-v2.2.0-alpha.6.md) §13.10.
 This opt-in profile records one call, not an entire provider conversation.
 It is separate from Appendix F and the [RFC 0005 fixture format](../0005-operation-evidence/README.md).
 The earlier draft only represented completed guarded traces and used a

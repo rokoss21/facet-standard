@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "facet_version": "2.2.0-alpha.7",
+    "host_profile_id": "stock.offline.v1",
+    "policy_version": "1",
+    "document_hash": "sha256:64ed525f631e8f3ba5bd6ccf61406410076941669164f530105e3801c4f17dcc",
+    "policy_hash": "sha256:384e2a8dbc1ab51561f59b3a204c17f7b2d161a157c1ad3e4ae0aab71ab944eb",
+    "profile": "hypervisor",
+    "mode": "exec"
+  },
+  "guard": {
+    "decision": "allowed",
+    "effect_class": "write",
+    "input_hash": "sha256:725eee8cdc0a8e9b69da72917ccbbf08d57fdc0c412ae49ce6d64bb6f7ac0bbb",
+    "mode": "exec",
+    "name": "Stock.reserve",
+    "op": "tool_call",
+    "policy_rule_id": null,
+    "seq": 1
+  },
+  "heads": {
+    "completed": "sha256:498207938834d9992a911cde0e2be5108983b08d22d2e0d74bbb50c8c324ec6d",
+    "incomplete": "sha256:003314f31def608a17161cf95b4ccde9637de61d3d80a7108699b2825e4be9a5",
+    "denied": "sha256:294c9caea3bf2892862f3a75637fbd880a47b04b3c79a43c677d543f276075a6",
+    "failed": "sha256:f94880130081acb5f0c15ff70773ea7c8c1b49aed7736e3ee2f98daa4b51d4e3",
+    "rejected": "sha256:31073b8e17120c69e34a329141f192998f5d7882c4db1db2dd33d3408e523fa4",
+    "exhausted": "sha256:02930a9bfc68ce3e2c1c981dda232090bb6701e22ea1d446b577f90b3a4fc701"
+  }
+}
